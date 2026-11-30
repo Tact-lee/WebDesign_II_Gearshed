@@ -118,7 +118,7 @@ async function load(st) {
   LOADER.load(url, (g) => {
     if (!st.near) { st.status = 'idle'; dispose(g.scene); return; }    // 받는 사이에 멀어졌다
     setup(st, g.scene);
-  }, (ev) => { if (ev.total) st.progress = ev.loaded / ev.total; },
+  }, (ev) => { if (ev.total) st.progress = Math.min(1, ev.loaded / ev.total); },   // 압축 전송이면 받은 양이 total(압축 크기)을 넘을 수 있어 100%에서 멈춘다
   (err) => { console.warn('3D 모델을 불러오지 못했다', err); st.status = 'failed'; });
 }
 

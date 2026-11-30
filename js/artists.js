@@ -2,7 +2,7 @@
 // 첫 화면: 연주자 사진이 위에서 매달린 띠로 가로로 흐른다(휠·드래그). 사진을 누르면 그 연주자 화면(#id)으로.
 // 화면은 주소의 해시로 바뀐다: '' = 목록, '#<id>' = 연주자, '#sources' = 출처.
 
-import { applyStatic, t as tx } from './i18n.js?v=202612010254';
+import { applyStatic, t as tx } from './i18n.js?v=202612010301';
 
 const IMG = 'assets/artists/';
 applyStatic('artists');

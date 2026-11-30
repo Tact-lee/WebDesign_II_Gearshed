@@ -5,10 +5,10 @@
    - 스크롤 연출은 rAF 한 개 + IntersectionObserver로만 돌린다
    ========================================================= */
 
-import { makeSil, shapeOf } from './silhouettes.js?v=202612010254';
-import { cutout } from './media.js?v=202612010254';
-import { lang, t as tx, applyStatic } from './i18n.js?v=202612010254';
-import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612010254';
+import { makeSil, shapeOf } from './silhouettes.js?v=202612010301';
+import { cutout } from './media.js?v=202612010301';
+import { lang, t as tx, applyStatic } from './i18n.js?v=202612010301';
+import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612010301';
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -279,7 +279,7 @@ Promise.race([
 applyStatic('timeline-ui');
 if (new URLSearchParams(location.search).has('notes')) document.body.classList.add('show-notes');
 
-const data = await fetch(`data/timeline.${lang}.json?v=202612010254`).then((r) => r.json());
+const data = await fetch(`data/timeline.${lang}.json?v=202612010301`).then((r) => r.json());
 
 /* 작업 범위 — 지금은 이 챕터까지만 그린다. null 이면 전부 */
 const BUILD_UNTIL = 'strandberg-boden';
@@ -665,7 +665,7 @@ if (p.layout === 'gallery') {
     ? `<figure class="gl-it gl-img${it.b != null ? ' gl-b' : ''}${it.cut ? ' gl-cut' : ''}" style="--x:${it.x}svh;--y:${it.y ?? 0}svh;--b:${it.b ?? 0}svh;--h:${it.h}svh;--ar:${it.ar}"><img src="${dir + it.src}" alt="${altFor(ch, it.src, it.cap)}" decoding="async" loading="lazy"></figure>`
     : `<div class="gl-it gl-txt${it.big ? ' gl-big' : ''}${it.b != null ? ' gl-b' : ''}" style="--x:${it.x}svh;--y:${it.y ?? 0}svh;--b:${it.b ?? 0}svh;--w:${it.w}svh"><article class="block" data-i="${i}">${para(chunks[it.t] || '')}</article></div>`)).join('');
   // pass: 옆으로 누운 기타가 화면 가운데를 가로질러 지나가고, 지나간 자리에 조각들이 차례로 생긴다
-  const pass = p.pass ? `<img class="gl-pass" src="${dir + p.pass}" alt="" decoding="async">` : '';
+  const pass = p.pass ? `<img class="gl-pass" loading="lazy" src="${dir + p.pass}" alt="" decoding="async">` : '';
   return `<section class="hx-panel hx-gallery${p.pass ? ' has-pass' : ''}" data-k="${k}" data-enter="${p.enter || 'slide'}" data-gw="${p.width}"><div class="gl-track" style="--tw:${p.width}svh">${items}</div>${pass}</section>`;
 }
 if (p.layout === 'riseimg') {
@@ -750,7 +750,7 @@ if (p.layout === 'videofull') {
       if (full.side !== 'r') F.classList.add('stage-full--photo-r');   // 글이 왼쪽이면 사진은 오른쪽
       F.style.setProperty('--ar', full.ar);
     }
-    F.innerHTML = `<img class="stage-full-img" alt="${altFor(ch, full.src, full.cap)}" decoding="async" src="${dir + full.src}">`
+    F.innerHTML = `<img class="stage-full-img" loading="lazy" alt="${altFor(ch, full.src, full.cap)}" decoding="async" src="${dir + full.src}">`
       + (full.fit ? capHTML(full.cap, ' stage-full-cap') : '')
       + '<div class="stage-full-dim"></div><canvas class="stage-tear"></canvas>';
     box.appendChild(F);
@@ -761,6 +761,7 @@ if (p.layout === 'videofull') {
     hf.className = 'stage-img stage-half';
     hf.alt = '';
     hf.decoding = 'async';
+    hf.loading = 'lazy';
     hf.src = dir + st.half.src;
     hf.style.setProperty('--sh', st.half.h);
     hf.style.setProperty('--cx', st.half.cx);
@@ -776,6 +777,7 @@ if (p.layout === 'videofull') {
     // shortcut: 모두 webp가 된 뒤로 누끼를 파일 이름(cut·front·back·pickup)으로 가른다, 새 누끼는 이 이름 규칙을 따를 것
     im.alt = /cut|front|back|pickup/i.test(st[k]) ? '' : altFor(ch, st[k]).replace(/&quot;/g, '"').replace(/&amp;/g, '&');
     im.decoding = 'async';
+    im.loading = 'lazy';
     im.src = dir + st[k];
     if (st.sizes && st.sizes[k]) im.style.setProperty('--sh', st.sizes[k]);
     if (st.offsets && st.offsets[k]) im.style.setProperty('--so', st.offsets[k]);
@@ -811,7 +813,7 @@ function head(ch) {
   const darkIn = half && a.entry.dark === 'in';                 // 앞 화면이 검정 — 경계 없이 검정으로 이어진다          // 반쪽 기타 들머리: 오른쪽에 크게, 위에서 내려온다
   // 들머리 — 좌측에서 헤드가 솟아 들어오고, 타이틀은 그 위에 얹힌다
   const entry = a.entry && a.dir
-    ? `<div class="ch-entry${half ? ' ch-entry--half' : ''}" aria-hidden="true"><img src="${
+    ? `<div class="ch-entry${half ? ' ch-entry--half' : ''}" aria-hidden="true"><img loading="lazy" src="${
         a.dir.replace(/\/$/, '')}/${a.entry.src}" alt="" decoding="async" loading="lazy"></div>`
     : '';
   // 반쪽 들머리의 치수는 머리글에 둔다 — 제목·연도가 바디 가장자리를 기준으로 자리를 잡는다. tg: 바디와 제목 사이 틈, yx·yy: 연도를 챕터마다 옮기는 값
@@ -1295,6 +1297,15 @@ const io = new IntersectionObserver(
   { rootMargin: '30% 0px 30% 0px' }
 );
 [...chapters, ...seams].forEach((el) => io.observe(el));
+
+// 이미지는 모두 지연 로딩 — 첫 화면에서 33챕터 사진이 한꺼번에 몰리지 않게.
+// 대신 챕터가 화면 네 장 거리 안으로 다가오면 그 챕터 사진을 미리 받아 둔다(도착했을 때 비어 있지 않게)
+const prefetch = new IntersectionObserver((ents) => ents.forEach((e) => {
+  if (!e.isIntersecting) return;
+  e.target.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; });
+  prefetch.unobserve(e.target);
+}), { rootMargin: '400% 0px 400% 0px' });
+chapters.forEach((el) => prefetch.observe(el));
 
 const blockIO = new IntersectionObserver(
   (es) => es.forEach((en) => en.target.classList.toggle('is-near', en.isIntersecting)),

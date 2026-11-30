@@ -6,7 +6,7 @@
 
 const IMG = 'assets/gallery/';
 const TL = 'timeline.html';
-import { lang, applyStatic, t as tx } from './i18n.js?v=202612010254';
+import { lang, applyStatic, t as tx } from './i18n.js?v=202612010301';
 applyStatic('gallery');
 const ui = (s, vars) => tx('gallery', s, s, vars);
 const AR = 'artists.html';
