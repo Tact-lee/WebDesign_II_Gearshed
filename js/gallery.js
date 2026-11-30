@@ -1,11 +1,14 @@
 // GEARSHED — Gallery
-// Timeline 21개 챕터 모델 + Artists 악기 12개, 한 모델에 사진 한 장(누끼 없음).
+// Timeline 33개 챕터 모델 + Artists 악기 44개, 한 모델에 사진 한 장(누끼 없음). 2026-11-30 최신화.
 // 흐름: 사진이 여섯 줄(좁은 화면 세 줄)로 나뉘어 줄마다 다른 속도로 위로 흐르고, 가운데 제목 근처에서는 옆으로 비켜나며 옅어진다.
 // 정렬: Year·Brand·Type·Player를 누르면 같은 사진들이 지금 자리에서 묶음 자리로 옮겨 간다(사진마다 속도가 조금씩 달라 한꺼번에 움직이지 않는다).
 // 주소: '' = 목록, '#<id>' = 한 모델 크게, '#sources' = 출처.
 
 const IMG = 'assets/gallery/';
 const TL = 'timeline.html';
+import { lang, applyStatic, t as tx } from './i18n.js?v=202612010249';
+applyStatic('gallery');
+const ui = (s, vars) => tx('gallery', s, s, vars);
 const AR = 'artists.html';
 
 // [id, 이름, 만든 곳, 연도(정렬), 연도(표시), 종류, 나온 곳, 링크, alt, 사진 출처, 출처 주소, 가로/세로]
@@ -44,13 +47,57 @@ const RAW = [
   ['frankenstein', 'Frankenstein', 'Eddie Van Halen', 1977, '1977', 'guitar', 'Eddie Van Halen', `${AR}#eddie-van-halen/frankenstein`, 'Eddie Van Halen with the black-and-white Frankenstein, 1978', 'Via Guitar World', 'https://www.guitarworld.com/news/david-lee-roth-eddie-van-halen-frankenstrat-stripes', 1.779],
   ['mustang', 'Mustang', 'Fender', 1969, '1969', 'guitar', 'Kurt Cobain', `${AR}#kurt-cobain/mustang`, 'Kurt Cobain’s Competition Mustang in a case at the Experience Music Project', 'Razvan Orendovici, CC BY 2.0 (Wikimedia Commons)', 'https://commons.wikimedia.org/wiki/File:Kurt_Cobain,_Smells_Like_Teen_Spirit_guitar,_EMP_Museum.jpg', 0.479],
   ['jag-stang', 'Jag-Stang', 'Fender', 1993, '1993', 'guitar', 'Kurt Cobain', `${AR}#kurt-cobain/jag-stang`, 'Kurt Cobain playing the Sonic Blue Jag-Stang on stage', 'Via Mixdown', 'https://mixdownmag.com.au/features/the-story-of-kurt-cobains-signature-fender-jag-stang', 1.502],
+  ['fuzz-face', 'Fuzz Face', 'Arbiter', 1966, '1966', 'effect', 'Timeline', TL, 'Grey Arbiter England Fuzz Face from 1966', '', '', 1.0],
+  ['vox-v846', 'V846 Wah-Wah', 'Vox', 1967, '1967', 'effect', 'Timeline', TL, 'A V846 Wah-Wah beside two base plates, one made in Italy and one in Sepulveda, California', '', '', 1.727],
+  ['roland-re-201', 'RE-201 Space Echo', 'Roland', 1974, '1974', 'effect', 'Timeline', TL, 'The RE-201 tape passing the record and playback heads', '', '', 1.502],
+  ['boss-ds-1', 'DS-1 Distortion', 'BOSS', 1978, '1978', 'effect', 'Timeline', TL, 'An orange DS-1 on the floor beside a guitar and cables', '', '', 1.502],
+  ['proco-rat', 'RAT', 'ProCo', 1979, '1979', 'effect', 'Timeline', TL, '1984 White Face RAT in the small box', '', '', 1.012],
+  ['ibanez-ts808', 'TS808 Tube Screamer', 'Ibanez', 1979, '1979', 'effect', 'Timeline', TL, 'Chart of Tube Screamer models', '', '', 1.093],
+  ['marshall-jcm800', 'JCM800 2203', 'Marshall', 1981, '1981', 'amp', 'Timeline', TL, 'A band on stage in front of Marshall amplifiers', '', '', 1.88],
+  ['prs-custom-24', 'Custom 24', 'PRS', 1985, '1985', 'guitar', 'Timeline', TL, 'Headstock of a 1988 Custom 24 with PRS locking tuners', '', '', 1.0],
+  ['ibanez-rg550', 'RG550', 'Ibanez', 1987, '1987', 'guitar', 'Timeline', TL, 'Back of an RG550 with the Edge tremolo cavity', '', '', 0.629],
+  ['klon-centaur', 'Centaur', 'Klon', 1994, '1994', 'effect', 'Timeline', TL, 'A gold Klon Centaur on the floor in front of a Marshall amplifier', '', '', 1.779],
+  ['kemper-profiler', 'Profiler', 'Kemper', 2011, '2011', 'amp', 'Timeline', TL, 'The Kemper stand at the 2017 NAMM Show', '', '', 1.502],
+  ['strandberg-boden', 'Boden', 'Strandberg', 2012, '2012', 'guitar', 'Timeline', TL, 'A blue Strandberg Boden', '', '', 1.779],
+  ['the-fool', 'The Fool', 'Gibson', 1964, '1964', 'guitar', 'Eric Clapton', `${AR}#eric-clapton/the-fool`, 'The Fool’s painted body on a guitar stand: a cherub, stars and flames in dayglo colors', '', '', 1.869],
+  ['brownie', 'Brownie', 'Fender', 1956, '1956', 'guitar', 'Eric Clapton', `${AR}#eric-clapton/brownie`, 'Back cover of Layla and Other Assorted Love Songs, with Brownie among scattered dominoes', '', '', 0.984],
+  ['blackie', 'Blackie', 'Fender', 1956, 'c. 1956–57', 'guitar', 'Eric Clapton', `${AR}#eric-clapton/blackie`, 'Blackie’s worn black body, white pickguard and pickups up close', '', '', 1.779],
+  ['lucille', 'Lucille', 'Gibson', 1949, '1949–', 'guitar', 'B.B. King', `${AR}#b-b-king/lucille`, 'A black Lucille in a museum case at the LBJ Presidential Library', '', '', 0.734],
+  ['the-log', 'The Log', 'Les Paul', 1941, 'c. 1941', 'guitar', 'Les Paul', `${AR}#les-paul/the-log`, 'The Log: a narrow block with neck and pickups between two halves of an Epiphone archtop body', '', '', 0.666],
+  ['les-paul-model', 'Les Paul Model', 'Gibson', 1952, '1952', 'guitar', 'Les Paul', `${AR}#les-paul/gibson-les-paul`, 'Les Paul’s “Number One” Goldtop, worn and modified, in its case', '', '', 1.49],
+  ['lenny', 'Lenny', 'Fender', 1965, '1965', 'guitar', 'Stevie Ray Vaughan', `${AR}#stevie-ray-vaughan/lenny`, 'Lenny’s natural-finish body with the inlaid mandolin pickguard behind the bridge', '', '', 0.993],
+  ['srv-number-one', 'Number One', 'Fender', 1963, '1962–63', 'guitar', 'Stevie Ray Vaughan', `${AR}#stevie-ray-vaughan/number-one`, 'Close-up of Number One’s worn body and SRV pickguard during a show in Italy, 1985', '', '', 1.779],
+  ['keith-burst', 'Keith Burst', 'Gibson', 1959, '1959', 'guitar', 'Keith Richards', `${AR}#keith-richards/keith-burst`, 'The 1959 Les Paul Standard in a case at the Metropolitan Museum of Art, 2019', '', '', 1.506],
+  ['micawber', 'Micawber', 'Fender', 1952, 'early 1950s', 'guitar', 'Keith Richards', `${AR}#keith-richards/micawber`, 'A butterscotch Telecaster labeled for Keith Richards in Fender’s factory museum', '', '', 0.75],
+  ['angus-sg', 'SG Standard', 'Gibson', 1968, 'late 1960s', 'guitar', 'Angus Young', `${AR}#angus-young/sg`, 'Young playing a red SG in front of Marshall stacks at Madison Square Garden, 1983', '', '', 1.595],
+  ['schaffer-vega', 'Schaffer-Vega Diversity System', 'Schaffer-Vega', 1976, '1976', 'effect', 'Angus Young', `${AR}#angus-young/schaffer-vega`, '1970s advertisement for Ken Schaffer’s wireless with a guitarist under a parachute', '', '', 0.71],
+  ['black-strat', 'The Black Strat', 'Fender', 1969, '1969', 'guitar', 'David Gilmour', `${AR}#david-gilmour/black-strat`, 'The Black Strat’s worn black body, black pickguard and maple neck', '', '', 1.869],
+  ['edge-explorer', 'Explorer Limited Edition', 'Gibson', 1976, '1976', 'guitar', 'The Edge', `${AR}#the-edge/explorer`, 'The Edge’s 1976 Explorer, natural mahogany with a white pickguard and gold hardware', '', '', 1.779],
+  ['sg-special', 'SG Special', 'Gibson', 1969, '1969', 'guitar', 'Pete Townshend', `${AR}#pete-townshend/sg-special`, 'A 1969 SG Special beside John Entwistle’s Thunderbird basses at the Metropolitan Museum of Art', '', '', 0.8],
+  ['les-paul-deluxe', 'Les Paul Deluxe', 'Gibson', 1972, '1970s', 'guitar', 'Pete Townshend', `${AR}#pete-townshend/les-paul-deluxe`, 'The Les Paul Deluxe marked No. 6 at the Metropolitan Museum of Art', '', '', 0.562],
+  ['mad-cat', 'Mad Cat', 'Hohner', 1978, 'late 1970s', 'guitar', 'Prince', `${AR}#prince/mad-cat`, 'Prince’s Hohner Mad Cat with its leopard pickguard at the Metropolitan Museum of Art', '', '', 0.5],
+  ['cloud', 'Cloud', 'Dave Rusan', 1983, '1983', 'guitar', 'Prince', `${AR}#prince/cloud`, 'The yellow Cloud lit up in its case at the National Museum of American History', '', '', 0.75],
+  ['love-symbol', 'Love Symbol', 'Jerry Auerswald', 1993, '1993', 'guitar', 'Prince', `${AR}#prince/love-symbol`, 'The gold Love Symbol guitar at the Metropolitan Museum of Art, 2019', '', '', 0.571],
+  ['appetite', 'Appetite Les Paul', 'Kris Derrig', 1986, '1986', 'guitar', 'Slash', `${AR}#slash/appetite`, 'Slash with a cigarette, holding a flame-top Les Paul', '', '', 2.0],
+  ['duo-jet', 'Duo Jet', 'Gretsch', 1957, '1957', 'guitar', 'George Harrison', `${AR}#george-harrison/duo-jet`, 'A black Gretsch Duo Jet with its cream pickguard and Bigsby vibrato', '', '', 1.779],
+  ['country-gentleman', 'Country Gentleman', 'Gretsch', 1963, '1963', 'guitar', 'George Harrison', `${AR}#george-harrison/country-gentleman`, 'Harrison singing outdoors with the Country Gentleman, 1965', '', '', 1.869],
+  ['rocky', 'Rocky', 'Fender', 1961, '1961', 'guitar', 'George Harrison', `${AR}#george-harrison/rocky`, 'Close-up of Rocky’s hand-painted body and controls', '', '', 1.499],
+  ['oxblood', 'Oxblood', 'Gibson', 1954, '1954', 'guitar', 'Jeff Beck', `${AR}#jeff-beck/oxblood`, 'The Oxblood’s worn dark-brown body and gold knobs in its case', '', '', 1.828],
+  ['rory-strat', 'Stratocaster', 'Fender', 1961, '1961', 'guitar', 'Rory Gallagher', `${AR}#rory-gallagher/strat`, 'The Stratocaster’s headstock and mismatched tuners up close', '', '', 0.666],
+  ['evo', 'Evo', 'Ibanez', 1991, 'early 1990s', 'guitar', 'Steve Vai', `${AR}#steve-vai/evo`, 'Evo standing upright in front of an amplifier', '', '', 0.666],
+  ['duck', 'The Duck', 'Fender', 1971, 'early 1970s', 'guitar', 'Yngwie Malmsteen', `${AR}#yngwie-malmsteen/duck`, 'Malmsteen in aviator sunglasses holding a cream Stratocaster', '', '', 1.869],
+  ['ouija', 'Ouija', 'ESP', 1990, 'c. 1990', 'guitar', 'Kirk Hammett', `${AR}#kirk-hammett/ouija`, 'The Ouija guitar’s black body printed with the alphabet, numbers, sun and moon', '', '', 3.067],
+  ['frusciante-strat', 'Stratocaster', 'Fender', 1962, '1962', 'guitar', 'John Frusciante', `${AR}#john-frusciante/strat-62`, 'The worn sunburst 1962 Stratocaster standing upright', '', '', 0.666],
+  ['union-jack', 'Union Jack Sheraton', 'Epiphone', 1993, '1993', 'guitar', 'Noel Gallagher', `${AR}#noel-gallagher/union-jack`, 'The Union Jack Sheraton in an Oasis exhibition case', '', '', 1.333],
+  ['airline', 'JB Hutto Airline', 'Airline', 1964, '1964', 'guitar', 'Jack White', `${AR}#jack-white/airline`, 'The red Airline standing in front of a stack of amplifiers', '', '', 0.667],
+  ['black-one', 'The Black One', 'Fender', 2004, '2004', 'guitar', 'John Mayer', `${AR}#john-mayer/black-one`, 'Mayer holding the Black One, hand on his chest, against white', '', '', 1.779],
 ];
 const MODELS = RAW.map(([id, name, maker, year, yearText, type, from, link, alt, credit, url, ar]) =>
   ({ id, name, maker, year, yearText, type, from, link, alt, credit, url, ar }));
 const BY_YEAR = [...MODELS].sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
 
 const TYPE = { guitar: 'Guitars', amp: 'Amps', effect: 'Effects' };
-const PLAYERS = ['Chuck Berry', 'Jimi Hendrix', 'Jimmy Page', 'Brian May', 'Eddie Van Halen', 'Kurt Cobain'];
+// 연주자 묶음 — Artists 악기가 있는 연주자 전부, 가장 이른 악기 연도 순
 // 연주자가 직접 만든 기타는 한 묶음으로
 const brandOf = (m) => (m.from !== 'Timeline' && m.maker.includes(' ') ? 'Player-built' : m.maker);
 const byCount = (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]);
@@ -58,7 +105,6 @@ const GROUPS = {
   year: () => groupBy(BY_YEAR, (m) => `${Math.floor(m.year / 10) * 10}s`),
   brand: () => groupBy(BY_YEAR, brandOf).sort((a, b) => (a[0] === 'Player-built') - (b[0] === 'Player-built') || byCount(a, b)),
   type: () => groupBy(BY_YEAR, (m) => TYPE[m.type]),
-  player: () => PLAYERS.map((p) => [p, BY_YEAR.filter((m) => m.from === p)]),
 };
 function groupBy(list, key) {
   const map = new Map();
@@ -84,7 +130,7 @@ const tiles = MODELS.flatMap((m) => [true, false].map((primary) => {
   const el = document.createElement('a');
   el.className = 'tile';
   el.href = `#${m.id}`;
-  el.innerHTML = `<img src="${IMG}${m.id}.jpg" alt="${esc(m.alt)}" decoding="async" draggable="false" /><span class="t-cap" aria-hidden="true"><b>${esc(m.name)}</b><span>${esc(m.yearText)}</span></span>`;
+  el.innerHTML = `<img src="${IMG}${m.id}.webp" alt="${esc(m.alt)}" decoding="async" draggable="false" /><span class="t-cap" aria-hidden="true"><b>${esc(m.name)}</b><span>${esc(m.yearText)}</span></span>`;
   el.setAttribute('aria-label', `${m.name}, ${m.maker}, ${m.yearText}`);
   if (!primary) { el.tabIndex = -1; el.setAttribute('aria-hidden', 'true'); }
   stage.appendChild(el);
@@ -104,8 +150,8 @@ const twin = (t) => tiles[tiles.indexOf(t) + (t.primary ? 1 : -1)];
 
 const setGhost = (t, g) => { t.ghost = g; t.el.classList.toggle('is-ghost', g); };
 // 다시 고를 때 — 이미 보이는 다른 사진과 겹치는 자리면 회색 박스로 남는다(사진끼리 포개지지 않게)
-const hitsReal = (t) => tiles.some((o) => o !== t && !o.ghost && o.o > 0.5
-  && t.x < o.x + o.w && o.x < t.x + t.w && t.y < o.y + o.w / o.m.ar && o.y < t.y + t.w / t.m.ar);
+const overlap = (t, o) => t.x < o.x + o.w && o.x < t.x + t.w && t.y < o.y + o.w / o.m.ar && o.y < t.y + t.w / t.m.ar;
+const hitsReal = (t) => tiles.some((o) => o !== t && !o.ghost && o.o > 0.5 && overlap(t, o));
 // 화면 밖에서만 고른다(보이는 동안에는 바뀌지 않는다). 최근에 사진으로 지나간 모델은 한동안 박스로, 오래 안 보인 모델은 사진이 되기 쉽게 — 계속 흘러도 같은 사진만 되풀이되지 않는다
 let rollN = 0;
 const lastReal = {};
@@ -172,7 +218,7 @@ function layoutFlow() {
   const VPy = vh * FLOW.vp, m = vh * 0.34; // m: 화면 위아래 바깥 여유(가장 큰 사진의 절반쯤)
   const sIn = VPy - vh - m, sOut = VPy + m;
   F = {
-    VPy, qIn: 1 / sIn, dq: 1 / sIn - 1 / sOut, sMid: VPy - vh / 2, P: 2.1,
+    VPy, qIn: 1 / sIn, dq: 1 / sIn - 1 / sOut, sMid: VPy - vh / 2, P: 2.1 * tiles.length / 66, // 한 바퀴 길이는 사진 수에 맞춘다(66장일 때 2.1로 맞춘 밀도)
     cx: (titleBox.left + titleBox.right) / 2, cy: (titleBox.top + titleBox.bottom) / 2,
     tw: ((titleBox.right - titleBox.left) / 2) * 0.98, th: ((titleBox.bottom - titleBox.top) / 2) * 1.05,
   };
@@ -190,21 +236,33 @@ function layoutFlow() {
   const gap = 0.2, uMax = vw * 0.56, uMin = narrow ? 0 : F.tw * 0.25; // 정가운데 줄만 뺀다(제목 앞에서 좌우 어느 쪽으로 갈지 갈리지 않게)
   const area = (t) => t.w0 * t.w0 / t.m.ar;
   const order = tiles.filter((t) => t.primary).sort((a, b) => area(twin(b)) + area(b) - area(twin(a)) - area(a));
-  const lane = () => (Math.random() < 0.5 ? -1 : 1) * (uMin + Math.random() * (uMax - uMin));
+  // 좌우 균형 — 큰 사진부터 왼쪽·오른쪽을 번갈아, 둘째 사진은 반대편. 한쪽을 네 칸으로 나눠 덜 찬 칸부터 채운다(한곳에 몰리지 않게)
+  const NB = 4, span = (uMax - uMin) / NB;
+  let bins;
+  const lane = (side, slack) => { // slack: 자리를 못 찾을수록 조금 더 찬 칸도 허용
+    const b = bins[side], min = Math.min(...b);
+    const free = b.map((v, i) => (v <= min + slack ? i : -1)).filter((i) => i >= 0);
+    const i = free[Math.floor(Math.random() * free.length)];
+    return { u: side * (uMin + (i + Math.random()) * span), side, i };
+  };
   for (let attempt = 0; attempt < 6; attempt++) {
     const placed = [];
+    bins = { '-1': Array(NB).fill(0), 1: Array(NB).fill(0) };
     let ok = true;
-    for (const t of order) {
+    for (const [n, t] of order.entries()) {
       const d = twin(t);
-      let rs = null;
+      const side = n % 2 ? 1 : -1;
+      let rs = null, la, lb;
       for (let k = 0; k < 420 && !rs; k++) {
-        t.u = lane(); d.u = lane();
+        la = lane(side, k >> 6); lb = lane(-side, k >> 6);
+        t.u = la.u; d.u = lb.u;
         t.p0 = Math.random() * F.P; d.p0 = mod(t.p0 + F.P / 2, F.P);
         const a = sampleRects(t), b = sampleRects(d);
         if (!hits(a, b, gap) && !placed.some((o) => o.L === t.layer && (hits(o.rs, a, gap) || hits(o.rs, b, gap)))) rs = [a, b];
       }
       if (!rs) { if (attempt < 5) { ok = false; break; } rs = [sampleRects(t), sampleRects(d)]; }
       placed.push({ L: t.layer, rs: rs[0] }, { L: t.layer, rs: rs[1] });
+      bins[la.side][la.i]++; bins[lb.side][lb.i]++;
     }
     if (ok) break;
     F.P *= 1.15; // 자리가 모자라면 흐름 한 바퀴를 늘린다(한 화면에 보이는 사진이 줄어든다)
@@ -244,7 +302,7 @@ function layoutGroups() {
   for (const [name, items] of GROUPS[mode]()) {
     const el = document.createElement('p');
     el.className = 'glabel';
-    el.innerHTML = `<b>${esc(name).replace(/(\d)s$/, '$1<i>s</i>')}</b><span>${items.length} ${items.length === 1 ? 'model' : 'models'}</span>`;
+    el.innerHTML = `<b>${esc(ui(name)).replace(/(\d)s$/, '$1<i>s</i>')}</b><span>${ui(items.length === 1 ? '{n} model' : '{n} models', { n: items.length })}</span>`;
     if (!narrow) el.style.width = `${labelW - 32}px`; // 긴 이름(Eddie Van Halen)은 칸 안에서 줄을 바꾼다
     stage.appendChild(el);
     labels.push({ el, x: g, y: gy });
@@ -281,32 +339,13 @@ function openTarget(t) {
   return { x, y, w, o: 1 };
 }
 
-/* 정렬을 바꿀 때 — Getty처럼 사진이 먼저 가운데에 구(공) 모양으로 모여 천천히 돈 뒤, 새 배열로 펼쳐진다 */
-const GATHER = 1300;  // 구로 모여 있는 시간(ms)
-const SPREAD = 1600;  // 펼쳐지는 동안은 사진마다 다른 빠르기(t.rate)로
-let gatherEnd = 0, gathering = false;
-// 피보나치 구 — 사진이 고르게 퍼지고, 반지름을 조금씩 달리해 속이 찬 공처럼
-tiles.forEach((t, i) => {
-  t.sph = { th: i * 2.39996, ph: Math.acos(1 - (2 * (i + 0.5)) / tiles.length), r: 0.62 + 0.38 * Math.random() };
-});
-function sphereTarget(t) {
-  const R = Math.min(vw, vh) * (narrow ? 0.4 : 0.3);
-  const a = t.sph.th + performance.now() * 0.0006;    // 세로축으로 천천히 돈다
-  const rr = R * t.sph.r, sp = Math.sin(t.sph.ph);
-  const x3 = rr * sp * Math.cos(a), z3 = rr * sp * Math.sin(a), y3 = rr * Math.cos(t.sph.ph);
-  const depth = (z3 / R + 1) / 2;                       // 0 = 뒤, 1 = 앞
-  const w = R * 0.19 * (0.65 + 0.55 * depth) * Math.sqrt(t.m.ar);
-  return { x: vw / 2 + x3 - w / 2, y: vh / 2 + y3 - w / t.m.ar / 2, w, o: 0.28 + 0.72 * depth, z: 10 + Math.round(depth * 20) };
-}
-
 function target(t) {
   if (openId === t.m.id && t.primary) return openTarget(t);
-  if (gathering) return sphereTarget(t);
   let p;
   if (mode === 'flow') p = flowTarget(t);
   else {
     const gp = t.primary && groupPos.get(t.m.id);
-    // 둘째 사진과 이 묶음에 없는 사진(Player에서 Timeline 모델)은 흐름 자리에서 사라진다
+    // 둘째 사진은 흐름 자리에서 사라진다
     p = gp ? { x: gp.x, y: gp.y - scrollC, w: gp.w, o: 1 } : { ...flowTarget(t), o: 0 };
   }
   if (openId) p.o = 0;
@@ -327,19 +366,16 @@ let last = performance.now();
 function frame(now = performance.now(), snap = false) {
   const dt = Math.min(250, Math.max(0, now - last)) / 1000; last = now; // 프레임이 드물어도(느린 기기·숨은 탭) 제시간에 도착
   const k = (rate) => (snap || reduce ? 1 : 1 - Math.exp(-rate * dt));
-  if (mode === 'flow' && !openId && !reduce) flowT += FLOW.speed * (1 - hover) * dt;
+  if (mode === 'flow' && !openId && !reduce && !booting) flowT += FLOW.speed * (1 - hover) * dt;
   flowC += (flowT - flowC) * k(6);
   scrollC += (scrollT - scrollC) * k(7);
   sway.x += (sway.tx - sway.x) * k(2.5);
   sway.y += (sway.ty - sway.y) * k(2.5);
-  const g = now < gatherEnd;
-  if (g !== gathering) { gathering = g; document.body.classList.toggle('is-gather', g); }
-  const spreading = now < gatherEnd + SPREAD;
   for (const t of tiles) {
     const p = target(t);
-    const kk = k(gathering ? Math.max(t.rate, 5) : mode === 'flow' && !openId && !spreading ? 9 : t.rate);
+    const kk = k(mode === 'flow' && !openId ? 9 : t.rate);
     // 줄 끝에서 위로 넘어간 사진은 아래에서 바로 다시 나타난다(따라가며 화면을 가로지르지 않게)
-    const inFlow = mode === 'flow' && !openId && !gathering;
+    const inFlow = mode === 'flow' && !openId;
     if (inFlow && t.pt && Math.abs(p.y - t.pt.y) > vh * 0.6) {
       t.x += p.x - t.pt.x; t.y += p.y - t.pt.y; t.w += p.w - t.pt.w;
       roll(t); // 한 바퀴 돌 때마다 박스·사진을 새로 정한다
@@ -354,7 +390,7 @@ function frame(now = performance.now(), snap = false) {
     t.el.style.height = `${(t.w / t.m.ar).toFixed(1)}px`;
     t.el.style.opacity = t.o.toFixed(3);
     t.el.classList.toggle('is-off', p.o < 0.5);
-    t.el.style.zIndex = openId === t.m.id && t.primary ? 40 : gathering ? p.z : mode === 'flow' ? 1 + t.layer + (t.ghost ? 0 : 3) : ''; // 사진은 박스 위, 그 안에서는 가까운 겹이 위
+    t.el.style.zIndex = openId === t.m.id && t.primary ? 40 : mode === 'flow' ? 1 + t.layer + (t.ghost ? 0 : 3) : ''; // 사진은 박스 위, 그 안에서는 가까운 겹이 위
   }
   for (const l of labels) l.el.style.transform = `translate3d(${l.x}px,${(l.y - scrollC).toFixed(1)}px,0)`;
 }
@@ -362,7 +398,7 @@ const loop = (now) => { frame(now); requestAnimationFrame(loop); };
 
 /* ---------- 입력 ---------- */
 function nudge(d) {
-  if (openId) return;
+  if (openId || booting) return;
   if (mode === 'flow') flowT += d / (vh * 1.3);
   else scrollT = clamp(scrollT + d, 0, maxScroll);
   if (document.hidden) frame(undefined, true);
@@ -424,7 +460,6 @@ function setMode(m) {
   sorter.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
   scrollT = scrollC = 0;
   layoutGroups();
-  if (!reduce && !document.hidden) gatherEnd = performance.now() + GATHER;
   if (document.hidden) frame(undefined, true);
 }
 
@@ -446,28 +481,32 @@ function renderInfo(m) {
     ? `<a href="${TL}">Timeline</a>`
     : `<a href="${m.link}">${esc(m.from)}</a>`;
   const credit = m.url
-    ? `Photograph: <a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.credit)}</a>`
-    : `Photograph: credited in the <a href="${TL}">Timeline</a> sources for the ${esc(m.maker)} ${esc(m.name)}.`;
+    ? ui('Photograph: {credit}', { credit: `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.credit)}</a>` })
+    : m.from === 'Timeline'
+      ? ui('Photograph: credited in the {timeline} sources for the {model}.', { timeline: `<a href="${TL}">Timeline</a>`, model: `${esc(m.maker)} ${esc(m.name)}` })
+      : ui('Photograph: credited in the {artists} sources.', { artists: `<a href="${AR}#sources">Artists</a>` });
   info.innerHTML = `
     <h2 class="i-name">${esc(m.name)}</h2>
     <dl class="i-meta">
-      <div><dt>Maker</dt><dd>${esc(m.maker)}</dd></div>
-      <div><dt>Year</dt><dd>${esc(m.yearText)}</dd></div>
-      <div><dt>Type</dt><dd>${esc(TYPE[m.type].replace(/s$/, ''))}</dd></div>
-      <div><dt>${m.from === 'Timeline' ? 'Chapter in' : 'Played by'}</dt><dd>${seen}</dd></div>
+      <div><dt>${ui('Maker')}</dt><dd>${esc(m.maker)}</dd></div>
+      <div><dt>${ui('Year')}</dt><dd>${esc(m.yearText)}</dd></div>
+      <div><dt>${ui('Type')}</dt><dd>${esc(lang === 'en' ? TYPE[m.type].replace(/s$/, '') : ui(TYPE[m.type]))}</dd></div>
+      <div><dt>${ui(m.from === 'Timeline' ? 'Chapter in' : 'Played by')}</dt><dd>${seen}</dd></div>
     </dl>
     <p class="i-credit">${credit}</p>
-    <p class="i-nav"><a href="#">All models</a><a href="#${next.id}">Next: ${esc(next.name)}</a></p>`;
+    <p class="i-nav"><a href="#">${ui('All models')}</a><a href="#${next.id}">${ui('Next: {name}', { name: esc(next.name) })}</a></p>`;
 }
 
 function renderSources() {
   src.innerHTML = `
-    <h2>Sources</h2>
-    <p>One photograph per model, resized for this page. Text and further photographs are credited on the Timeline and Artists pages.</p>
+    <h2>${ui('Sources')}</h2>
+    <p>${ui('One photograph per model, resized for this page. Text and further photographs are credited on the Timeline and Artists pages.')}</p>
     <ol>${BY_YEAR.map((m) => `<li><b>${esc(m.maker === m.name ? m.name : `${m.maker} ${m.name}`)}</b><span>${m.url
       ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.credit)}</a>`
-      : `Credited in the <a href="${TL}">Timeline</a> sources`}</span></li>`).join('')}</ol>
-    <a class="back" href="#">All models</a>`;
+      : m.from === 'Timeline'
+        ? ui('Credited in the {timeline} sources', { timeline: `<a href="${TL}">Timeline</a>` })
+        : ui('Credited in the {artists} sources', { artists: `<a href="${AR}#sources">Artists</a>` })}</span></li>`).join('')}</ol>
+    <a class="back" href="#">${ui('All models')}</a>`;
 }
 
 function route() {
@@ -490,7 +529,49 @@ addEventListener('hashchange', route);
 /* ---------- 시작 ---------- */
 measureTitle();
 layoutFlow();
-tiles.forEach((t) => { const real = Math.random() >= FLOW.ghost; if (real) lastReal[t.m.id] = 0; setGhost(t, !real); });
+/* 프리로더 — 흐름 자리에 회색 박스가 먼저 깔리고, 사진이 실제로 받아지는 대로 그 자리에서 하나씩 맺힌다.
+   다 받으면(또는 BOOT_MAX 뒤) 제목이 뜨고, 사진의 60%는 차례로 다시 박스가 되며 흐름이 시작된다 */
+const BOOT_MAX = 4500;
+let booting = !reduce && !document.hidden;
+const settle = (t) => {
+  const real = Math.random() >= FLOW.ghost;
+  if (real) lastReal[t.m.id] = 0;
+  return real;
+};
+if (booting) {
+  const total = MODELS.length;
+  let loaded = 0;
+  const finish = () => {
+    if (!booting) return;
+    booting = false;
+    document.body.classList.remove('is-boot');
+    const kept = []; // 남길 사진끼리 겹치면 하나는 박스로
+    for (const t of [...tiles].sort(() => Math.random() - 0.5)) {
+      if (settle(t) && !kept.some((o) => overlap(t, o))) kept.push(t);
+      else { delete lastReal[t.m.id]; setTimeout(() => setGhost(t, true), 250 + Math.random() * 900); }
+    }
+  };
+  tiles.forEach((t) => setGhost(t, true));
+  // 받은 사진은 줄을 세워 하나씩(최소 PACE 간격) 맺는다 — 빨리 받아져도 한꺼번에 뜨지 않게, 느리면 받는 속도대로
+  const PACE = 22, queue = [];
+  const tick = setInterval(() => {
+    const t = queue.shift();
+    if (!t || !booting) { if (!booting) clearInterval(tick); return; }
+    loaded++;
+    setGhost(t, false); setGhost(twin(t), false);
+    if (loaded === total) { clearInterval(tick); setTimeout(finish, 700); }
+  }, PACE);
+  for (const t of [...tiles.filter((x) => x.primary)].sort(() => Math.random() - 0.5)) {
+    const im = t.el.firstChild;
+    const ready = () => queue.push(t);
+    if (im.complete) ready();
+    else { im.addEventListener('load', ready, { once: true }); im.addEventListener('error', ready, { once: true }); }
+  }
+  setTimeout(finish, BOOT_MAX);
+} else {
+  document.body.classList.remove('is-boot'); // 프리로더를 건너뛰는 경우(움직임 줄이기·숨은 탭)
+  tiles.forEach((t) => setGhost(t, !settle(t)));
+}
 route();
 // 처음엔 제자리에 놓고 천천히 맺힌다. 숨은 탭(rAF가 멈춤)에서는 바로 보이게
 for (const t of tiles) { Object.assign(t, target(t)); if (!document.hidden && !reduce) t.o = 0; }

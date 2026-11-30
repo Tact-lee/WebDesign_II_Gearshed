@@ -9,7 +9,9 @@
 // three.js는 jsDelivr의 ESM 주소로 바로 받는다 — HTML의 importmap에 기대지 않아, 예전 HTML이 캐시에 남아 있어도 동작한다
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
 const CDN = THREE_URL + 'examples/jsm/';
-const LITE = matchMedia('(max-width: 900px), (pointer: coarse)').matches || (navigator.deviceMemory || 8) <= 4;
+const NET = navigator.connection || {};   // 데이터 절약·느린 연결이면 가벼운 모델(Esquire 47MB → 22MB)
+const LITE = matchMedia('(max-width: 900px), (pointer: coarse)').matches || (navigator.deviceMemory || 8) <= 4
+  || NET.saveData || /(^|-)(2g|3g)$/.test(NET.effectiveType || '');
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -21,28 +23,46 @@ const RAD = Math.PI / 180;
 let T = null;          // three
 let R = null;          // WebGLRenderer — 하나만
 let ENV = null;        // 스튜디오 반사 환경
+let ENV_GAIN = 1;      // HDRI로 바뀌면 밝기를 맞춘다
+let POST = null;       // 후처리 모듈(AO·빛 번짐) — 경량 기기는 null
+const HDRI = 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr';
 let LOADER = null;
 let booting = null;
 const S = new Map();   // 챕터 → 상태
 
 function boot() {
   if (!booting) booting = (async () => {
-    const [three, { GLTFLoader }, { DRACOLoader }, { KTX2Loader }] = await Promise.all([
+    const [three, { GLTFLoader }, { DRACOLoader }, { KTX2Loader }, { RGBELoader }, post] = await Promise.all([
       import(THREE_URL + '+esm'),
       import(CDN + 'loaders/GLTFLoader.js/+esm'),
       import(CDN + 'loaders/DRACOLoader.js/+esm'),
       import(CDN + 'loaders/KTX2Loader.js/+esm'),
+      import(CDN + 'loaders/RGBELoader.js/+esm'),
+      LITE ? null : Promise.all(['EffectComposer', 'RenderPass', 'GTAOPass', 'UnrealBloomPass', 'OutputPass']
+        .map((n) => import(`${CDN}postprocessing/${n}.js/+esm`))).then((ms) => Object.assign({}, ...ms)).catch(() => null),
     ]);
     T = three;
+    POST = post;
     R = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     R.outputColorSpace = T.SRGBColorSpace;
     R.toneMapping = T.NeutralToneMapping;          // 원목·블론드 색을 바꾸지 않는 톤 매핑
     R.setClearColor(0x000000, 0);
     R.domElement.className = 'm3-canvas';
+    // 부드러운 그림자 — 현이 지판에, 픽업·브리지가 바디에 드리우는 작은 그림자 (경량 기기는 끈다)
+    R.shadowMap.enabled = !LITE;
+    R.shadowMap.type = T.PCFSoftShadowMap;
     const ktx2 = new KTX2Loader().setTranscoderPath(CDN + 'libs/basis/').detectSupport(R);
     const draco = new DRACOLoader().setDecoderPath(CDN + 'libs/draco/gltf/');
     LOADER = new GLTFLoader().setDRACOLoader(draco).setKTX2Loader(ktx2);
     ENV = studio();
+    // 실제 사진 스튜디오 HDRI(Poly Haven, CC0)를 받으면 반사 환경을 그것으로 바꾼다. 못 받으면 위의 만든 스튜디오 그대로
+    new RGBELoader().load(HDRI, (hdr) => {
+      hdr.mapping = T.EquirectangularReflectionMapping;
+      const pm = new T.PMREMGenerator(R);
+      ENV = pm.fromEquirectangular(hdr).texture; ENV_GAIN = 0.75;
+      pm.dispose(); hdr.dispose();
+      for (const st of S.values()) if (st.scene) st.scene.environment = ENV;
+    }, undefined, () => {});
   })();
   return booting;
 }
@@ -116,8 +136,9 @@ function dispose(root) {
 function unload(st) {
   if (st.status !== 'ready') return;
   dispose(st.scene);
+  st.composer?.dispose();
   if (R.domElement.parentNode === st.host) st.host.removeChild(R.domElement);
-  Object.assign(st, { status: 'idle', scene: null, cam: null, pivot: null, parts: null, fades: null });
+  Object.assign(st, { status: 'idle', scene: null, cam: null, pivot: null, parts: null, fades: null, composer: null, gtao: null });
 }
 
 /* ---------- 장면 ---------- */
@@ -135,7 +156,15 @@ function setup(st, model) {  const scene = new T.Scene();
     l.target.position.set(...tgt);
     return l;
   };
-  const key = light(0xfff1e2, [-1.2, 1.4, 1.6], [0, 0, -1]);
+  // 키 조명은 그림자를 드리우도록 장면(월드)에 둔다 — 위치는 매 프레임 카메라 기준 왼쪽 위에서 모델을 향하게 옮긴다(m3Draw)
+  const key = new T.DirectionalLight(0xfff1e2, 0);
+  scene.add(key); scene.add(key.target);
+  key.castShadow = !LITE;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.004; key.shadow.radius = 4;
+  // 움직이는 조명 — 좁은 스포트가 기타 위를 천천히 가로지르며 래커·크롬에 빛이 흐른다(카메라에 붙어 화면 기준으로 움직인다)
+  const sweep = new T.SpotLight(0xfff4e6, 0, 0, 0.3, 0.85, 0);
+  cam.add(sweep); scene.add(sweep.target);
   const rim = light(0xe6eeff, [1.5, 0.9, -3], [0, 0, 0]);
   const rim2 = light(0xffd2a0, [-1.6, -0.3, -3], [0, 0, 0]);
 
@@ -169,8 +198,27 @@ function setup(st, model) {  const scene = new T.Scene();
 
   const ex = st.cfg.explode || {};
   const { parts, fades } = explodeParts(model, ex);
+  if (!LITE) model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const radius = new T.Box3().setFromObject(model).getBoundingSphere(new T.Sphere()).radius;
+  const sc = key.shadow.camera;                                       // 그림자 범위를 모델 크기에 맞춘다 — 넓으면 흐려진다
+  Object.assign(sc, { left: -radius * 1.1, right: radius * 1.1, top: radius * 1.1, bottom: -radius * 1.1, near: radius * 0.5, far: radius * 8 });
+  sc.updateProjectionMatrix();
 
-  Object.assign(st, { scene, cam, pivot, model, key, rim, rim2, parts, fades, status: 'ready' });
+  // 후처리 — 접히는 곳이 어두워지는 AO, 크롬·금속 하이라이트의 은은한 빛 번짐. 장면마다 하나(카메라가 다르다)
+  let composer = null, gtao = null;
+  if (POST) {
+    const rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 });
+    composer = new POST.EffectComposer(R, rt);
+    composer.addPass(new POST.RenderPass(scene, cam, null, new T.Color(0x000000), 0));
+    gtao = new POST.GTAOPass(scene, cam, 1, 1);
+    gtao.updateGtaoMaterial({ radius: radius * 0.06, distanceExponent: 1.5, thickness: radius * 0.02, scale: 1, samples: 12 });
+    gtao.blendIntensity = 0.85;
+    composer.addPass(gtao);
+    composer.addPass(new POST.UnrealBloomPass(new T.Vector2(1, 1), 0.22, 0.45, 0.92));
+    composer.addPass(new POST.OutputPass());
+  }
+
+  Object.assign(st, { scene, cam, pivot, model, key, sweep, radius, rim, rim2, parts, fades, composer, gtao, status: 'ready' });
 
   // 텍스처를 한 프레임에 하나씩 미리 GPU에 올리고, 셰이더도 미리 엮어 둔다 — 처음 보일 때 끊기지 않게
   const q = [];
@@ -574,14 +622,35 @@ export function m3Draw(el, s) {
   const on = 1 - s.fade;
   const pulse = idle ? 1 + 0.2 * wave(sec, 9) : 1;
   st.scene.environmentRotation.y = idle ? 0.55 * wave(sec, 16, 0.6) : 0;
-  st.key.position.set(-1.2 + (idle ? 0.95 * wave(sec, 12, 1.1) : 0), 1.4 + (idle ? 0.45 * wave(sec, 15) : 0), 1.6);
   st.rim.intensity = 2.6 * pulse * clamp(s.rv * 2.5) * on;
   st.rim2.intensity = 1.4 * (2 - pulse) * clamp(s.rv * 2) * on;
   st.key.intensity = 1.5 * clamp((s.rv - 0.3) / 0.7) * on;
-  st.scene.environmentIntensity = clamp((s.rv - 0.2) / 0.8) * on;
+  st.scene.environmentIntensity = ENV_GAIN * clamp((s.rv - 0.2) / 0.8) * on;
   R.toneMappingExposure = 1;
 
   place(st.cam, P, w, h);
-  R.render(st.scene, st.cam);
+  // 키 조명: 카메라 기준 왼쪽 위(전과 같은 자리, 조금씩 흐름)에서 모델 가운데를 향한다. 월드에 있어야 그림자가 맞게 진다
+  const kl = new T.Vector3(-1.2 + (idle ? 0.95 * wave(sec, 12, 1.1) : 0), 1.4 + (idle ? 0.45 * wave(sec, 15) : 0), 1.6);
+  const kd = kl.applyQuaternion(st.cam.quaternion).normalize();
+  st.key.position.copy(kd).multiplyScalar(st.radius * 4);
+  st.key.target.position.set(0, 0, 0);
+  // 움직이는 스포트: 화면 왼쪽에서 오른쪽으로 약 14초에 한 번 오가며, 위아래로도 조금 흔들린다
+  const sx = REDUCED ? 0 : Math.sin(sec * (2 * Math.PI / 14)), sy = REDUCED ? 0 : Math.sin(sec * (2 * Math.PI / 9) + 1);
+  const dist = st.cam.position.length();
+  st.sweep.position.set(sx * dist * 0.55, dist * (0.35 + 0.12 * sy), dist * 0.15);
+  st.sweep.target.position.set(0, 0, 0);
+  st.sweep.angle = Math.atan((st.radius * 0.55) / dist);
+  st.sweep.intensity = 3.2 * clamp((s.rv - 0.3) / 0.7) * on;
+
+  if (st.composer && !st.noPost) {
+    const pr = R.getPixelRatio();
+    if (st.composer._w !== w || st.composer._h !== h || st.composer._pr !== pr) {
+      st.composer.setPixelRatio(pr); st.composer.setSize(w, h);
+      Object.assign(st.composer, { _w: w, _h: h, _pr: pr });
+    }
+    st.composer.render();
+    // 해상도를 1까지 낮춰도 느리면 후처리를 끈다 — 카메라 움직임이 먼저다
+    if (st.dpr <= 1 && st.slow > 30) st.noPost = true;
+  } else R.render(st.scene, st.cam);
   return P;
 }

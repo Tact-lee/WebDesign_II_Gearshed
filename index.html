@@ -10,14 +10,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..800&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/home.css?v=202611240952" />
+<link rel="stylesheet" href="css/home.css?v=202612010249" />
 <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 </head>
 <body class="is-booting">
 
 <div class="grain" aria-hidden="true"></div>
 
-<a class="skip" href="#sections">Skip to the sections</a>
+<a class="skip" href="#sections" data-t>Skip to the sections</a>
 
 <header class="bar">
   <a class="brand" href="./" aria-label="GEARSHED home">GEAR<span>SHED</span></a>
@@ -27,11 +27,15 @@
     <a href="gallery.html">Gallery</a>
     <a href="signal.html">Signal</a>
   </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="ko">KR</button>
+    <button type="button" data-lang="ja">JP</button>
+  </div>
 </header>
 
 <!-- 들어올 때마다: 밀착 인화지처럼 칸마다 자료가 챕터 순서대로 맺힌다. 아래는 지금 연도와 받은 만큼 차는 막대 -->
 <div class="pre" aria-hidden="true">
-  <div class="pre-foot"><span class="pre-year">1932</span><span class="pre-bar"><i></i></span></div>
 </div>
 
 <main>
@@ -41,11 +45,11 @@
       <div class="field" aria-hidden="true"></div>
       <div class="hero">
         <h1 id="h-title" aria-label="Guitars, amps and pedals, and the players who made them heard.">
-          <span class="hl" aria-hidden="true"><em class="sf">Guitars,</em> <em class="sf">amps</em> and <em class="sf">pedals,</em></span>
-          <span class="hl" aria-hidden="true">and the <em class="sf">players</em> who made them heard.</span>
+          <span class="hl" aria-hidden="true" data-t="title.line1"><em class="sf">Guitars,</em> <em class="sf">amps</em> and <em class="sf">pedals,</em></span>
+          <span class="hl" aria-hidden="true" data-t="title.line2">and the <em class="sf">players</em> who made them heard.</span>
         </h1>
       </div>
-      <p class="cue" aria-hidden="true">Scroll</p>
+      <p class="cue" aria-hidden="true" data-t>Scroll</p>
     </div>
   </section>
 
@@ -53,26 +57,34 @@
   <div class="panels" id="sections" tabindex="-1">
     <article class="panel" aria-labelledby="p-timeline">
       <a class="panel-link" href="timeline.html" aria-label="Enter the Timeline"></a>
-      <img class="panel-img" src="assets/home/panel-timeline.jpg" alt="Blackface Fender Twin Reverb behind a Gibson SG" decoding="async" />
+      <img class="panel-img" src="assets/home/panel-timeline.webp" alt="Blackface Fender Twin Reverb behind a Gibson SG" decoding="async" />
       <div class="panel-body">
         <h2 id="p-timeline">Timeline</h2>
-        <p class="panel-desc">The history of the electric guitar, amp and effect, in order.</p>
+        <p class="panel-desc" data-t>The history of the electric guitar, amp and effect, in order.</p>
       </div>
     </article>
     <article class="panel" aria-labelledby="p-artists">
       <a class="panel-link" href="artists.html" aria-label="Enter Artists"></a>
-      <img class="panel-img" src="assets/home/panel-artists.jpg" alt="The Beatles performing on The Ed Sullivan Show in 1964" decoding="async" loading="lazy" />
+      <img class="panel-img" src="assets/home/panel-artists.webp" alt="The Beatles performing on The Ed Sullivan Show in 1964" decoding="async" loading="lazy" />
       <div class="panel-body">
         <h2 id="p-artists">Artists</h2>
-        <p class="panel-desc">Artists’ signature models, collected in one place.</p>
+        <p class="panel-desc" data-t>Artists’ signature models, collected in one place.</p>
       </div>
     </article>
     <article class="panel" aria-labelledby="p-gallery">
       <a class="panel-link" href="gallery.html" aria-label="Enter the Gallery"></a>
-      <img class="panel-img" src="assets/home/panel-gallery.jpg" alt="Rows of Marshall amplifier stacks at the 2017 NAMM Show" decoding="async" loading="lazy" />
+      <img class="panel-img" src="assets/home/panel-gallery.webp" alt="Rows of Marshall amplifier stacks at the 2017 NAMM Show" decoding="async" loading="lazy" />
       <div class="panel-body">
         <h2 id="p-gallery">Gallery</h2>
-        <p class="panel-desc">Every model, at a glance.</p>
+        <p class="panel-desc" data-t>Every model, at a glance.</p>
+      </div>
+    </article>
+    <article class="panel" aria-labelledby="p-signal">
+      <a class="panel-link" href="signal.html" aria-label="Enter Signal"></a>
+      <img class="panel-img" src="assets/home/panel-signal.webp" alt="A sneaker pressing a footswitch on a guitar pedalboard under stage lights" decoding="async" loading="lazy" />
+      <div class="panel-body">
+        <h2 id="p-signal">Signal</h2>
+        <p class="panel-desc" data-t>Pedals and amps, chained your way.</p>
       </div>
     </article>
   </div>
@@ -82,6 +94,6 @@
   <p class="foot-copy"><small>© 2026 GEARSHED</small></p>
 </footer>
 
-<script type="module" src="js/home.js?v=202611240952"></script>
+<script type="module" src="js/home.js?v=202612010249"></script>
 </body>
 </html>

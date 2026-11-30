@@ -223,8 +223,6 @@ body.pin-on .a-pin { opacity: 1; translate: -50% 0; }
 
 /* ---------- 좁은 화면 — 최소한만. 모바일 정리는 마지막에 ---------- */
 @media (max-width: 760px) {
-  .bar { grid-template-columns: auto 1fr; }
-  .bar-nav { justify-self: end; gap: 14px; font-size: 11px; }
   .s-pic { height: calc(var(--h) * .7); }
   .ix-foot { grid-template-columns: 1fr; row-gap: 20px; bottom: 48px; }
   .ix-title { font-size: 25vw; }
@@ -271,3 +269,61 @@ body.pl-on .pl { pointer-events: auto; }
 .pl-curtain.is-rise { border-radius: 50% 50% 0 0 / 22vh 22vh 0 0; top: -25vh; transform: translateY(0); }
 .pl.is-done { display: none; }
 @media (prefers-reduced-motion: reduce) { .pl { display: none; } body.pl-on { overflow: auto; } }
+
+/* 언어 — 버튼은 Timeline과 같게. 한글·가나는 라틴 글꼴 뒤의 글꼴로 (명조는 js/i18n.js가 그 언어일 때만 받는다: 한국어 마루 부리, 일본어 Shippori Mincho) */
+.lang { display: flex; gap: 8px; font-size: 12px; letter-spacing: .06em; justify-self: end; }
+.lang button { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; opacity: .35; }
+.lang button.is-on { opacity: 1; }
+:root[lang="ko"] { --f-serif: "Instrument Serif", "MaruBuri", "AppleMyungjo", serif; --f-title: "Inter Tight", "Apple SD Gothic Neo", sans-serif; }
+:root[lang="ja"] { --f-serif: "Instrument Serif", "Shippori Mincho", "Hiragino Mincho ProN", serif; --f-title: "Inter Tight", "Hiragino Sans", sans-serif; }
+:root[lang="ko"] body { word-break: keep-all; }
+/* 한국어 본문(소개·악기 설명)은 영문·숫자도 마루 부리로 (Timeline 본문과 같게) */
+:root[lang="ko"] .a-lead, :root[lang="ko"] .g-p { font-family: "MaruBuri", "AppleMyungjo", serif; }
+:root[lang="ja"] .a-lead, :root[lang="ja"] .g-p { font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif; }
+/* 한·일 읽기 조판 — 영어용 큰 글자·좁은 행간(소개 1.08, 악기 설명 1.28)은 한글·가나에서 빽빽했다 */
+:root[lang="ko"] .a-lead, :root[lang="ja"] .a-lead { font-size: clamp(24px, 2vw, 36px); line-height: 1.55; }
+:root[lang="ko"] .g-p, :root[lang="ja"] .g-p { font-size: clamp(18px, 1.15vw, 21px); line-height: 1.85; max-width: 34em; }
+:root[lang="ko"] .a-lead, :root[lang="ko"] .g-p { letter-spacing: -.005em; word-break: keep-all; }
+:root[lang="ja"] .a-lead, :root[lang="ja"] .g-p { letter-spacing: .02em; line-break: strict; }
+:root[lang="ko"] .ix-desc, :root[lang="ja"] .ix-desc { line-height: 1.5; }
+
+/* 모바일 목록 — 사진 띠가 화면 위쪽을 넉넉히 채운다(두 장 남짓 보이게), 아래 제목과 겹치지 않을 만큼 */
+@media (max-width: 760px) {
+  .s-item { --w: 46vw; }
+  .s-pic { height: calc(var(--h) * .9); }
+  .s-name { font-size: clamp(24px, 7.4vw, 34px); }
+}
+
+/* 좁은 화면(≤760px) 머리 메뉴 — 로고와 햄버거 버튼만. 펼치면 크림 바탕이 화면을 덮고 큰 메뉴·언어 버튼이 나온다 (버튼은 js/i18n.js) */
+.menu-btn { display: none; }
+@media (max-width: 760px) {
+  .bar, .topbar { grid-template-columns: auto 1fr auto; }
+  .bar-nav, .topnav, .bar .lang, .topbar .lang { display: none; }
+  .menu-btn {
+    grid-column: 3; justify-self: end; display: grid; place-content: center; gap: 6px;
+    width: 44px; height: 44px; margin: -12px -12px -12px 0; padding: 0;
+    background: none; border: 0; color: inherit; cursor: pointer; pointer-events: auto;
+  }
+  .menu-btn i { display: block; width: 22px; height: 1.5px; background: currentColor; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+  .is-open .menu-btn i:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .is-open .menu-btn i:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  .bar.is-open, .topbar.is-open { mix-blend-mode: normal; color: #15130f; opacity: 1; }
+  .bar.is-open::before, .topbar.is-open::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #ece9e1; }
+  .is-open .bar-nav, .is-open .topnav {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    position: fixed; left: 18px; right: 18px; top: 104px;
+    font-family: var(--f-title); font-weight: 800; font-size: clamp(38px, 12vw, 56px); line-height: 1.04; letter-spacing: -.03em; text-transform: uppercase;
+  }
+  .is-open .bar-nav a, .is-open .topnav a { opacity: 1; text-decoration: none; padding: 4px 0; }
+  .is-open .bar-nav a[aria-current], .is-open .topnav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
+  .is-open .lang { display: flex; position: fixed; left: 18px; bottom: 36px; gap: 22px; font-size: 14px; letter-spacing: .08em; }
+  .is-open .lang button { padding: 12px 0; }
+  html.menu-open, html.menu-open body { overflow: hidden; }
+}
+/* 모바일 — 고정 이름표는 머리 메뉴 뒤의 크림 띠로. 로고와 햄버거 사이 가운데에 서고, 밑으로 흐르는 제목·본문을 덮지 않는다 */
+@media (max-width: 760px) {
+  .a-pin { top: 0; left: 0; right: 0; translate: 0 -100%; height: 56px; align-content: center; background: var(--cream); color: var(--ink); mix-blend-mode: normal; box-shadow: 0 1px 0 var(--cream-3); }
+  body.pin-on .a-pin { translate: 0 0; }
+  .a-pin b { font-size: 14px; }
+}
+@media (max-width: 760px) { .gear { padding-top: 88px; } }

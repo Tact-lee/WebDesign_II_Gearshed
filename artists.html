@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..800&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
 <!-- 프리로더용 서체 — "ARTISTS"에 쓰는 글자(A R T I S)만 받는다 -->
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Rubik+Mono+One&family=UnifrakturMaguntia&family=Monoton&family=Bungee&family=Abril+Fatface&family=Rye&family=Rock+Salt&family=Special+Elite&family=Press+Start+2P&family=Pacifico&family=Shrikhand&family=Bungee+Shade&family=Black+Ops+One&family=Pirata+One&family=Playfair+Display:ital,wght@1,900&family=Righteous&text=ARTIS&display=block" rel="stylesheet" />
-<link rel="stylesheet" href="css/artists.css?v=202611240952" />
+<link rel="stylesheet" href="css/artists.css?v=202612010249" />
 </head>
 <body data-view="index" class="pl-on">
 
@@ -22,7 +22,7 @@
   <div class="pl-curtain"></div>
 </div>
 
-<a class="skip" href="#view">Skip to the content</a>
+<a class="skip" href="#view" data-t>Skip to the content</a>
 
 <header class="bar">
   <a class="brand" href="./" aria-label="GEARSHED home">GEAR<span>SHED</span></a>
@@ -32,11 +32,16 @@
     <a href="gallery.html">Gallery</a>
     <a href="signal.html">Signal</a>
   </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="ko">KR</button>
+    <button type="button" data-lang="ja">JP</button>
+  </div>
 </header>
 
 <main id="view" tabindex="-1"></main>
 
-<noscript><p class="noscript">This page needs JavaScript to show the artists.</p></noscript>
-<script type="module" src="js/artists.js?v=202611240952"></script>
+<noscript><p class="noscript" data-t>This page needs JavaScript to show the artists.</p></noscript>
+<script type="module" src="js/artists.js?v=202612010249"></script>
 </body>
 </html>

@@ -111,4 +111,3 @@ export async function cutout(src, { local = 20, global = 118, feather = true } =
   return p;
 }
 
-export const plain = (src) => Promise.resolve(src);

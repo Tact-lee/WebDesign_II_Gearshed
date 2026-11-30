@@ -88,12 +88,13 @@ h1 { margin: 0; font: 700 clamp(40px, 4.4vw, 76px)/.95 var(--f-title); letter-sp
 .wire { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .slot { position: absolute; margin: 0; }
 .slot img { filter: drop-shadow(0 1.6svh 2svh rgba(21, 19, 15, .22)); transition: opacity .35s var(--ease); }
-.slot.is-swapping img { opacity: 0; }
+.slot:not(.is-empty) { cursor: pointer; }
+.slot:not(.is-empty):hover img { opacity: .82; }
+.slot.is-empty { visibility: hidden; }   /* taken off: the cable starts at the left edge or runs off the right */
 .slot figcaption, .pedal .name { font: 500 12px/1.25 var(--f-title); letter-spacing: .02em; color: var(--ink-2); white-space: nowrap; }
-.slot figcaption b, .pedal .name b { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: .5em; }
 
 .slot-guitar { left: calc(var(--gutter) + 3vw); bottom: calc(100svh - var(--floor)); }
-.slot-guitar img { height: var(--gh); width: auto; }
+.slot-guitar img { height: calc(var(--gh) * var(--k, 1)); width: auto; }   /* --k: 기타끼리 실제 길이 비율 */
 .slot-guitar figcaption { position: absolute; left: 0; top: calc(100% + 1.6svh); }
 
 .slot-amp { right: calc(var(--gutter) + 5vw); bottom: calc(100svh - var(--floor)); }
@@ -132,12 +133,11 @@ h1 { margin: 0; font: 700 clamp(40px, 4.4vw, 76px)/.95 var(--f-title); letter-sp
 
 
 .pick { display: grid; justify-items: center; gap: 1svh; font-family: var(--f-title); }
-.pick img { width: auto; opacity: .62; transition: opacity .25s var(--ease), transform .35s var(--ease); }
-.pick:hover img, .pick[aria-pressed="true"] img, .pick[aria-checked="true"] img { opacity: 1; }
+.pick img { width: auto; opacity: 1; transition: opacity .25s var(--ease), transform .35s var(--ease); }
+.pick:hover img { opacity: .85; }
+.pick[hidden] { display: none; }   /* on the stage, so off the shelf */
 .pick:hover img { transform: translateY(-3px); }
-.pick .yr { font: 500 12px/1 var(--f-title); font-variant-numeric: tabular-nums; color: var(--ink-3); padding-bottom: 4px; border-bottom: 2px solid transparent; }
-.pick[aria-pressed="true"] .yr, .pick[aria-checked="true"] .yr { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
-.g-guitars .pick img { height: 13svh; }
+.g-guitars .pick img { height: calc(13svh * var(--k, 1)); }
 .g-pedals .pick img { height: calc(6svh * var(--h, 1)); }
 .g-amps .pick img { height: var(--th, 6svh); }
 
@@ -156,7 +156,7 @@ h1 { margin: 0; font: 700 clamp(40px, 4.4vw, 76px)/.95 var(--f-title); letter-sp
 /* between phone and full desktop: smaller shelf, Play moves left of the title */
 @media (max-width: 1400px) and (min-width: 901px) {
   .items { gap: 4px; }
-  .g-guitars .pick img { height: 10svh; }
+  .g-guitars .pick img { height: calc(10svh * var(--k, 1)); }
   .g-pedals .pick img { height: calc(4svh * var(--h, 1)); }
   .g-amps .pick img { height: calc(var(--th, 6svh) * .66); }
   .transport { transform: none; left: calc(var(--gutter) + 3vw + var(--gh) * .42); gap: 16px; }
@@ -171,7 +171,6 @@ h1 { margin: 0; font: 700 clamp(40px, 4.4vw, 76px)/.95 var(--f-title); letter-sp
 /* ---------- narrow screens: stack, no stage drawing ---------- */
 @media (max-width: 900px) {
   :root { --floor: 62svh; --gh: 40svh; --ph: 9svh; }
-  .bar-nav { gap: 14px; font-size: 11px; }
   #rig { height: auto; min-height: 0; overflow: visible; padding: 90px var(--gutter) 6svh; }
   .head, .transport { position: static; width: auto; transform: none; }
   .transport { margin: 3svh 0; }
@@ -183,4 +182,76 @@ h1 { margin: 0; font: 700 clamp(40px, 4.4vw, 76px)/.95 var(--f-title); letter-sp
   .items { overflow-x: auto; justify-content: flex-start !important; padding-bottom: 6px; }
   .g-pedals h2, .g-amps h2 { text-align: left; }
   .sources .cols { grid-template-columns: 1fr; gap: 4svh; }
+}
+
+/* dragging gear from the shelf: the photo follows the pointer; the stage shows where it can land */
+.pick { touch-action: none; }
+.ghost { position: fixed; left: 0; top: 0; z-index: 100; width: auto; pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 1.6svh 2svh rgba(21, 19, 15, .3)); }
+.stage.is-dropping .wire { opacity: .55; transition: opacity .2s var(--ease); }
+/* where a dragged piece will land: a dashed place on the cable (the other pedals move apart) or where the guitar/amp stands */
+.drop-slot { position: absolute; z-index: 1; pointer-events: none; border: 1.5px dashed var(--ink-2); border-radius: 12px; background: rgba(21, 19, 15, .05);
+  transition: left .35s var(--ease), top .35s var(--ease), width .35s var(--ease), height .35s var(--ease); }
+.drop-slot[hidden] { display: none; }
+
+/* 언어 — 버튼은 Timeline과 같게. 한글·가나는 라틴 글꼴 뒤의 글꼴로 (명조는 js/i18n.js가 그 언어일 때만 받는다: 한국어 마루 부리, 일본어 Shippori Mincho) */
+.lang { display: flex; gap: 8px; font-size: 12px; letter-spacing: .06em; justify-self: end; }
+.lang button { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; opacity: .35; }
+.lang button.is-on { opacity: 1; }
+:root[lang="ko"] { --f-serif: "Instrument Serif", "MaruBuri", "AppleMyungjo", serif; --f-title: "Inter Tight", "Apple SD Gothic Neo", sans-serif; }
+:root[lang="ja"] { --f-serif: "Instrument Serif", "Shippori Mincho", "Hiragino Mincho ProN", serif; --f-title: "Inter Tight", "Hiragino Sans", sans-serif; }
+:root[lang="ko"] body { word-break: keep-all; }
+/* 한·일 소개 문장·출처 설명 행간 */
+:root[lang="ko"] .lede, :root[lang="ja"] .lede, :root[lang="ko"] .sources p, :root[lang="ja"] .sources p { line-height: 1.7; }
+
+/* 들고 있다는 느낌 (2026-11-30) — 집는 순간 살짝 커지며 떠오르고 그림자가 깊어진다. 놓기 전까지 손 모양은 쥔 손.
+   선반에서 든 장비는 그 자리가 곧바로 닫히고, 무대에서 들어 선반으로 가져오면 돌아갈 자리가 점선으로 열린다 */
+body.is-holding, body.is-holding * { cursor: grabbing !important; }
+.ghost { animation: lift .24s cubic-bezier(.2, .9, .3, 1.25) forwards; }
+@keyframes lift {
+  from { scale: .92; filter: drop-shadow(0 .6svh .8svh rgba(21, 19, 15, .25)); }
+  to { scale: 1.1; filter: drop-shadow(0 3.4svh 3.2svh rgba(21, 19, 15, .38)); }
+}
+.pedal.is-dragging img { scale: 1.1; filter: drop-shadow(0 2.6svh 2.4svh rgba(21, 19, 15, .38)); transition: scale .2s cubic-bezier(.2, .9, .3, 1.25), filter .2s; }
+.slot.is-lifted img { opacity: .12; }
+.pick.is-incoming { outline: 1.5px dashed var(--ink-2); outline-offset: 6px; border-radius: 10px; }
+.pick.is-incoming img { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .ghost { animation: none; scale: 1.1; } }
+/* 놓일 자리 표시(점선·회색 상자)는 쓰지 않는다(사용자 지시 2026-11-30). 페달이 벌어지는 간격과 선반 자리가 열리는 움직임만 남긴다 */
+.drop-slot { visibility: hidden; }
+.pick.is-incoming { outline: none; }
+/* 출처 칸은 없앴다(사용자 지시 2026-11-30) — 저작권 표기 한 줄만 */
+.sources { padding: 4svh var(--gutter); }
+
+/* ---------- preloader (js/signal-pl.js): a cable that swings and settles where the stage cable is, then ripples with the first recording ---------- */
+body.pl-on { overflow: hidden; }
+.pl { position: fixed; inset: 0; z-index: 150; pointer-events: none; }
+.pl-bg { position: absolute; inset: 0; background: var(--ink); transition: opacity 1.1s cubic-bezier(.45, 0, .25, 1); }
+.pl canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pl.is-out .pl-bg { opacity: 0; }
+
+/* 좁은 화면(≤760px) 머리 메뉴 — 로고와 햄버거 버튼만. 펼치면 크림 바탕이 화면을 덮고 큰 메뉴·언어 버튼이 나온다 (버튼은 js/i18n.js) */
+.menu-btn { display: none; }
+@media (max-width: 760px) {
+  .bar, .topbar { grid-template-columns: auto 1fr auto; }
+  .bar-nav, .topnav, .bar .lang, .topbar .lang { display: none; }
+  .menu-btn {
+    grid-column: 3; justify-self: end; display: grid; place-content: center; gap: 6px;
+    width: 44px; height: 44px; margin: -12px -12px -12px 0; padding: 0;
+    background: none; border: 0; color: inherit; cursor: pointer; pointer-events: auto;
+  }
+  .menu-btn i { display: block; width: 22px; height: 1.5px; background: currentColor; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+  .is-open .menu-btn i:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .is-open .menu-btn i:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  .bar.is-open, .topbar.is-open { mix-blend-mode: normal; color: #15130f; opacity: 1; }
+  .bar.is-open::before, .topbar.is-open::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #ece9e1; }
+  .is-open .bar-nav, .is-open .topnav {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    position: fixed; left: 18px; right: 18px; top: 104px;
+    font-family: var(--f-title); font-weight: 800; font-size: clamp(38px, 12vw, 56px); line-height: 1.04; letter-spacing: -.03em; text-transform: uppercase;
+  }
+  .is-open .bar-nav a, .is-open .topnav a { opacity: 1; text-decoration: none; padding: 4px 0; }
+  .is-open .bar-nav a[aria-current], .is-open .topnav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
+  .is-open .lang { display: flex; position: fixed; left: 18px; bottom: 36px; gap: 22px; font-size: 14px; letter-spacing: .08em; }
+  .is-open .lang button { padding: 12px 0; }
+  html.menu-open, html.menu-open body { overflow: hidden; }
 }

@@ -189,10 +189,7 @@ body.rail-open .rail-now { opacity: 0; }
 }
 body.rail-open .rail-veil { opacity: 1; }
 @media (max-width: 1100px) { .rail-now { display: none; } }
-@media (max-width: 1100px) { .rail-veil { display: none; } }
-@media (max-width: 1100px) { .rail-track { display: none; } }
 @media (min-width: 1101px) { #progress { display: none; } }
-@media (max-width: 1100px) { #rail { display: none; } }
 
 #rail, #progress { opacity: 0; transition: opacity .7s var(--ease); pointer-events: none; }
 body.past-intro #rail, body.past-intro #progress { opacity: 1; pointer-events: auto; }
@@ -204,12 +201,6 @@ body.past-intro .scroll-cue { opacity: 0; }
 
 /* ===== 인트로 ===== */
 .intro { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--gutter) 9vh; position: relative; }
-.eyebrow {
-  display: flex; align-items: center; gap: 10px; margin: 0 0 22px;
-  font-family: var(--f-title); font-size: 12px; font-weight: 500;
-  letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2);
-}
-.eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .intro-title {
   font-family: var(--f-title); font-weight: 800;
   font-size: clamp(68px, 17.5vw, 290px); line-height: .84; letter-spacing: -.055em;
@@ -222,13 +213,18 @@ body.past-intro .scroll-cue { opacity: 0; }
 .intro-stats dt { font-family: var(--f-title); font-size: 10.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .intro-stats dd { margin: 0; font-family: var(--f-title); font-weight: 700; font-size: 26px; letter-spacing: -.03em; }
 .scroll-cue {
-  position: absolute; right: var(--gutter); bottom: 9vh;
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: 22px;
   font-family: var(--f-title); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3);
 }
-.scroll-cue i { width: 1px; height: 64px; background: rgba(21,19,15,.2); position: relative; overflow: hidden; }
-.scroll-cue i::after { content: ""; position: absolute; inset: -40% 0 auto; height: 40%; background: var(--ink); animation: cue 1.9s var(--ease) infinite; }
-@keyframes cue { to { top: 100%; } }
+/* 3.2초마다 두 번 통통 — 올라갈 때 감속, 떨어질 때 가속. 나머지 시간은 가만히 */
+.scroll-cue span { display: block; animation: cue-hop 3.2s infinite; }
+@keyframes cue-hop {
+  0%, 30%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(.33, 0, .67, 0); }
+  0% { animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+  9% { transform: translateY(-9px); animation-timing-function: cubic-bezier(.33, 0, .67, 0); }
+  18% { transform: translateY(0); animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+  24% { transform: translateY(-4px); animation-timing-function: cubic-bezier(.33, 0, .67, 0); }
+}
 
 /* ===== 시대 ===== */
 .era { position: relative; padding: 2vh 0 0; }
@@ -382,7 +378,7 @@ body.show-notes .mnote { display: block; }
   background: #000; overflow: hidden; border-radius: 2px;
   box-shadow: 0 30px 90px rgba(0,0,0,.35);
 }
-.hero-video iframe { width: 100%; height: 100%; display: block; border: 0; }
+.hero-video video { width: 100%; height: 100%; display: block; object-fit: cover; }
 .hero-cap {
   position: absolute; right: clamp(18px, 6vw, 110px); bottom: 4vh;
   margin: 0; max-width: 40ch; text-align: right;
@@ -503,7 +499,7 @@ body.is-loading #tl { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .block { opacity: 1; transform: none; }
-  .scroll-cue i::after { animation: none; }
+  .scroll-cue span { animation: none; }
   .hero-sil, .side-sil, .rack-track { transform: none !important; }
 }
 
@@ -525,11 +521,11 @@ body.is-loading #tl { opacity: 0; }
 
 /* ===== 한국어 · 일본어 조판 ===== */
 :root[lang="ko"] {
-  --f-serif: "Noto Serif KR", "AppleMyungjo", "Apple SD Gothic Neo", serif;
+  --f-serif: "Instrument Serif", "MaruBuri", "AppleMyungjo", "Apple SD Gothic Neo", serif;   /* 영문은 영어 화면과 같은 글꼴, 한글은 마루 부리 */
   --f-title: "Inter Tight", "Pretendard", "Apple SD Gothic Neo", sans-serif;
 }
 :root[lang="ja"] {
-  --f-serif: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --f-serif: "Instrument Serif", "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;   /* 영문은 영어 화면과 같은 글꼴, 일본어는 Shippori Mincho */
   --f-title: "Inter Tight", "Hiragino Sans", "Yu Gothic", sans-serif;
 }
 /* 한국어는 어절 단위로 끊어야 읽힌다 */
@@ -685,7 +681,6 @@ figure.hx-sheets img:last-child { transform: translate(calc(-1vw + var(--g1, 0) 
   .side-r .hx-media { order: 0; justify-self: center; }
   .hx-cutout img { height: 42svh; }
   .hx-sheet img { height: 42svh; }
-  figure.hx-sheets img { height: 38svh; }
 }
 
 /* 도면 패널 — 글과 도면 사이를 벌리고, 도면이 떨어진 자리에 풀샷이 위에서 내려온다 */
@@ -698,7 +693,6 @@ figure.hx-sheets img:last-child { transform: translate(calc(-1vw + var(--g1, 0) 
   filter: drop-shadow(0 2.4svh 3svh rgba(21, 19, 15, .28));
   will-change: transform;
 }
-@media (max-width: 900px) { .hx-then { height: 87.5svh; top: -7.5svh; left: calc(50% - 28.9svh); } }
 
 /* 전면 사진 위의 글 — 인물 오른쪽, 화면 왼쪽 38% 지점에 가운데를 맞춘다 */
 .hx-full { justify-items: start; }
@@ -719,7 +713,6 @@ figure.hx-sheets img:last-child { transform: translate(calc(-1vw + var(--g1, 0) 
 /* 헤드 이미지 — 1.2배로 키워 헤드는 위쪽에 두고, 넥은 화면 아래로 흘러나가 끝이 보이지 않게 한다 */
 .hx-bleed .hx-media { align-items: flex-start; height: 100%; }
 .hx-bleed .hx-media img { height: 106svh; max-height: none; margin-top: 6svh; }
-@media (max-width: 900px) { .hx-bleed .hx-media img { height: 70svh; margin-top: 2svh; } }
 
 /* 전면 사진 패널 — 이전 패널이 찢긴 경계로 열리며 사진이 화면을 꽉 채운다 */
 .hx-tear { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; display: block; }
@@ -740,16 +733,11 @@ figure.hx-sheets img:last-child { transform: translate(calc(-1vw + var(--g1, 0) 
   transform: translate3d(calc((1 - var(--e, 1)) * -36vw), calc((1 - var(--e, 1)) * 28svh), 0);
   will-change: transform;
 }
-@media (max-width: 900px) { .hx-diag { --di: 96vw; } .hx-diag .hx-media img { top: 8svh; } }
 
 /* 전면 영상 패널 */
 .hx-panel.hx-vfull { display: block; padding: 0; background: #000; }
 .hx-vwrap { position: absolute; inset: 0; overflow: hidden; background: #000; }
-/* 화면보다 22% 크게 깔고 가운데를 보여 준다 — 제목줄과 로고가 잘려 나간다 */
-.hx-vwrap iframe {
-  position: absolute; left: 50%; top: 50%; border: 0; pointer-events: none;
-  width: max(122vw, 217svh); height: max(68.6vw, 122svh); transform: translate(-50%, -50%);
-}
+.hx-vwrap video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .hx-vclick { position: absolute; inset: 0; z-index: 2; cursor: pointer; pointer-events: auto; }
 .hx-vpause {
   position: absolute; left: 50%; top: 50%; z-index: 3; width: 72px; height: 72px; margin: -36px 0 0 -36px;
@@ -803,7 +791,7 @@ figure.hx-pair img {
 /* 반쪽 들머리의 제목은 한 줄 */
 .ch-head.has-entry--half .ch-brand { display: inline; }
 /* 연도·분류는 남기고 브랜드(둘째 칸)만 뺀다 */
-.ch-head.has-entry--half .ch-meta span:nth-child(2) { display: none; }
+.ch-head .ch-meta span:nth-child(2) { display: none; }   /* 제작사는 머리글에 쓰지 않는다 (들머리 방식과 상관없이) */
 
 /* 반쪽 들머리 — 제목의 밑단(글자 기준선)을 연도 숫자의 밑단과 맞춘다. 연도·분류 줄은 그 아래로 내린다. */
 .ch-head.has-entry--half { --h2s: clamp(34px, 4.6vw, 72px); }
@@ -1244,8 +1232,8 @@ figure.hx-pair img { filter: none; }
 .hx-panel.is-seam { box-shadow: 0 -240px 0 0 var(--cream); }
 .hx-panel.is-seam .hx-ph { top: -240px; }
 
-/* 전면 영상 — 위쪽 맞춤 (ES-150). 화면을 덮을 만큼만(6% 여유) 키우고 윗변을 화면 윗변에 붙인다. 남는 부분은 아래로 잘린다 */
-.hx-vfull--top .hx-vwrap iframe { top: 0; width: max(106vw, 188.4svh); height: max(59.6vw, 106svh); transform: translate(-50%, 0); }
+/* 전면 영상 — 위쪽 맞춤 (ES-150). 남는 부분은 아래로 잘린다 */
+.hx-vfull--top .hx-vwrap video { object-position: 50% 0; }
 
 /* christian — 검정 바탕. 사진의 글 쪽 가장자리를 바탕으로 녹여 사진과 글 칸 사이 경계가 드러나지 않게 */
 .hx-panel.hx-photohalf.hx-dark { background: #0b0a09; color: var(--paper-on-night); }
@@ -1254,13 +1242,8 @@ figure.hx-pair img { filter: none; }
 .hx-photohalf.hx-dark .block { color: var(--paper-on-night); }
 .hx-panel.hx-dark.is-seam { box-shadow: 0 -240px 0 0 #0b0a09; }
 
-/* ES-150 영상 — 유튜브 제목줄(위 7%)과 자막 자리(아래)를 화면 밖으로 넘긴다. 확대는 화면을 덮는 데 필요한 만큼만 */
-.hx-vfull--top .hx-vwrap iframe { --vh: max(59.6vw, 115svh); height: var(--vh); width: calc(var(--vh) * 16 / 9); top: calc(var(--vh) * -.07); }
-
-/* 소리만 나오는 유튜브 플레이어 — 화면에 보이지 않게(재생이 막히지 않도록 크기는 유지) */
-.hx-aud { position: absolute; left: 0; top: 0; width: 320px; height: 180px; opacity: 0; pointer-events: none; overflow: hidden; z-index: -1; }
-.hx-aud .hx-vwrap, .hx-aud iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.hx-aud iframe { transform: none; left: 0; top: 0; }
+/* 소리만 나오는 플레이어 — 화면에 보이지 않게 */
+.hx-aud { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; z-index: -1; }
 
 /* 사진을 자르지 않고 화면 높이 그대로 — 오른쪽에 붙이고, 글 쪽 가장자리는 검정 바탕에 녹인다 (ES-150 마무리) */
 .hx-photohalf.hx-phfit.side-r .hx-ph { left: auto; right: 0; width: auto; height: 100%; }
@@ -1300,7 +1283,7 @@ figure.hx-pair img { filter: none; }
 .ch-bgyear--in .yr-strip { transform: translate3d(0, calc(var(--rp, 0) * var(--n) * var(--cell) * -1.35), 0); }
 
 /* 사진 반쪽 칸의 왼쪽 연장(240px)은 세로 찢김 경계로 들어올 때만 — 평소에는 옆 화면으로 삐져나오지 않게 */
-.hx-photohalf:not(.side-r):not(.is-seamx):not(.hx-phfit) .hx-ph { left: 0; width: 50vw; }
+@media (min-width: 901px) { .hx-photohalf:not(.side-r):not(.is-seamx):not(.hx-phfit) .hx-ph { left: 0; width: 50vw; } }
 
 /* 전면 사진 패널을 찢김 없이(가로) 들일 때는 글을 바로 보인다 */
 .hx-fullphoto:not([data-enter="tear"]) .hx-text .block.fade { opacity: 1; }
@@ -1460,7 +1443,7 @@ figure.hx-pair img { filter: none; }
   .m3-title { bottom: 12svh; }
   .m3-year { bottom: calc(12svh + var(--h2s) * .11 - var(--yfs) * .035); --h2s: clamp(30px, 9.6vw, 46px); }
   .m3-title h2 { font-size: clamp(30px, 9.6vw, 46px); }
-  .m3-credit { left: var(--gutter); right: auto; bottom: auto; top: 64px; text-align: left; max-width: 34ch; font-size: 9.5px; opacity: calc(var(--cr, 1) * .55); }
+  .m3-credit { left: auto; right: var(--gutter); top: auto; bottom: 16px; text-align: right; max-width: min(30ch, 62vw); font-size: 9.5px; opacity: calc(var(--cr, 1) * .55); }   /* 왼쪽 아래 연도 버튼을 비켜서 */
   /* 글이 패널보다 길면 위로 흘러가는데, 윗변을 칼같이 자르지 않고 흐리게 */
   .m3-t { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px); mask-image: linear-gradient(to bottom, transparent 0, #000 26px); }
   .m3-tin { padding-top: 26px; }
@@ -1709,13 +1692,7 @@ html.scroll-lock { overflow: hidden; }
  #ch-explorer .hx-panel.hx-riseimg .hx-text { align-self: start; padding-top: 5svh; }
  #ch-explorer .hx-panel.hx-photohalf .hx-text { padding: 0 var(--gutter); max-width: none; width: 100%; box-sizing: border-box; }
 }
-/* Keep the shared navigation legible beside the imagery on small screens. */
-@media (max-width: 600px) {
- .topbar { gap: 12px; }
- .topbar .brand { font-size: 16px; flex-shrink: 0; }
- .topbar .topnav { gap: 12px; font-size: 10px; }
- .topbar .lang { gap: 6px; font-size: 10px; }
-}
+@media (max-width: 600px) { .topbar .brand { font-size: 16px; flex-shrink: 0; } }
 
 /* Explorer: left-hand entry, paired elevations, full-bleed construction and a horizontal archive. */
 #ch-explorer .ch-head.has-entry--half h2 { left: auto; right: max(12vw, 140px); text-align: right; }
@@ -2250,3 +2227,165 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
 }
 #ch-strandberg-boden .hx-fullphoto .block { color:#f2efe8; }
 @media(max-width:900px) { :root[lang] #ch-strandberg-boden .block p { font-size:18px; } }
+
+/* 한국어·일본어 인트로 — 46ch는 한글·가나로는 줄이 짧아 문단이 왼쪽에 몰려 보였다. 줄을 길게 */
+:root[lang="ko"] .intro-sub, :root[lang="ja"] .intro-sub { max-width: 34em; }
+/* 한국어 본문은 영문·숫자도 마루 부리로 — 한 문단에 섞이는 모델명·숫자가 한글과 같은 크기·굵기로 읽힌다(사용자 지시 2026-11-26). 제목·인트로는 그대로 */
+:root[lang="ko"] .block { --f-serif: "MaruBuri", "AppleMyungjo", serif; font-family: var(--f-serif); }
+:root[lang="ja"] .block { --f-serif: "Shippori Mincho", "Hiragino Mincho ProN", serif; font-family: var(--f-serif); }
+
+/* ===== 한국어·일본어 읽기 조판 (2026-11-30) =====
+   챕터마다 영어용으로 둔 21px/1.45(:root[lang] #ch-… .block p, 아이디 선택자)가 한·일 기본값을 이겨서 챕터마다 행간이 달랐다.
+   한·일 본문만 하나로 묶는다 — 한글·가나는 획이 빽빽해 영어보다 행간이 넓어야 읽힌다. 아이디 선택자를 넘으려 !important */
+:root[lang="ko"] .block p { font-size: 19px !important; line-height: 1.8 !important; letter-spacing: -.005em; word-break: keep-all; text-wrap: pretty; }
+:root[lang="ja"] .block p { font-size: 19px !important; line-height: 1.85 !important; letter-spacing: .02em; line-break: strict; text-wrap: pretty; }
+:root[lang="ko"] .hx-spread .block p, :root[lang="ja"] .hx-spread .block p { font-size: clamp(14.5px, min(1.18vw, 2.1svh), 18px) !important; line-height: 1.75 !important; }
+:root[lang="ko"] .intro-sub, :root[lang="ja"] .intro-sub { line-height: 1.65; }
+@media (max-width: 900px) {
+  :root[lang="ko"] .block p, :root[lang="ja"] .block p { font-size: 17px !important; }
+  :root[lang="ko"] .hx-spread .block p, :root[lang="ja"] .hx-spread .block p { font-size: 14.5px !important; line-height: 1.72 !important; }
+}
+
+/* ===== 모바일(≤900px) 정리 — 2026-12-01 =====
+   가로 패널은 그대로 옆으로 넘기되, 칸 안은 세로로 쌓는다: 그림 위(44%), 글 아래. 하단 연도 표시(48px)는 비워 둔다 */
+@media (max-width: 900px) {
+  .block p { font-size: 16.5px; line-height: 1.46; margin-bottom: 11px; }
+  .block h3 { font-size: 22px; margin-bottom: 10px; }
+
+  /* 사진 반쪽 칸 — 사진 위 44%, 글은 아래 칸 가운데 */
+  .hx-panel.hx-photohalf, .hx-panel.hx-photohalf.side-r {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--phf, 44%) minmax(0, 1fr);
+    padding: 0 var(--gutter) 52px; align-content: stretch;
+  }
+  .hx-photohalf .hx-ph, .hx-photohalf.side-r .hx-ph { left: 0; right: 0; width: auto; top: 0; bottom: calc(100% - var(--phf, 44%)); }
+  .hx-photohalf .hx-ph img, .hx-photohalf.side-r .hx-ph img { left: 0; right: 0; width: 100%; height: 100%; }
+  .hx-photohalf .hx-text, .hx-photohalf.side-r .hx-text { grid-column: 1; grid-row: 2; align-self: start; justify-self: stretch; margin: 0; padding: 24px 0 0; max-width: none; }
+  /* 경계를 녹이던 가로 마스크는 세로 배치에서 아랫변을 바탕에 녹이는 쪽으로 */
+  .hx-photohalf.hx-dark .hx-ph img, .hx-photohalf.hx-dark.side-r .hx-ph img,
+  .hx-photohalf.hx-phfit .hx-ph img, .hx-photohalf.hx-dark.hx-phfit:not(.side-r) .hx-ph img {
+    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 22%); mask-image: linear-gradient(to top, transparent 0, #000 22%);
+  }
+
+  /* 문서·자료 사진(phfit) — 자르지 않고 위 칸 안에 온전히 */
+  .hx-panel.hx-photohalf.hx-phfit, .hx-panel.hx-photohalf.hx-phfit.side-r, .hx-panel.hx-photohalf.hx-phfit:not(.side-r) {
+    grid-template-columns: minmax(0, 1fr); padding: 0 var(--gutter) 48px;
+  }
+  .hx-photohalf.hx-phfit .hx-ph, .hx-photohalf.hx-phfit.side-r .hx-ph, .hx-photohalf.hx-phfit:not(.side-r) .hx-ph { left: 0; right: 0; width: auto; height: auto; top: 0; bottom: calc(100% - var(--phf, 44%)); }
+  .hx-photohalf.hx-phfit .hx-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .hx-photohalf.hx-phfit .hx-text, .hx-photohalf.hx-phfit.side-r .hx-text, .hx-photohalf.hx-phfit:not(.side-r) .hx-text { grid-column: 1; grid-row: 2; padding: 0; }
+
+  /* 도면 두 장(sheets) — 데스크톱 2열 규칙을 풀고, 도면은 위에 작게 */
+  .hx-panel.hx-sheets { grid-template-columns: minmax(0, 1fr); grid-template-rows: 38% minmax(0, 1fr); column-gap: 0; padding: 64px var(--gutter) 48px; align-content: stretch; }
+  figure.hx-sheets { height: 100%; }
+  figure.hx-sheets img { width: auto; height: 30svh; }
+  .hx-sheets .hx-text { align-self: start; padding-top: 4px; max-width: none; }
+}
+@media (max-width: 900px) {
+  /* 하단 연도 표시 자리 — 글은 이 위에서 끝난다 */
+  .hx-panel.hx-spread, .hx-panel.hx-spread.side-r { padding-bottom: 52px; }
+  .hx-panel.hx-full.hx-full--fit { padding-bottom: 52px; }
+  /* 그 밖의 칸(도면 한 장·누끼·짝 사진) — 그림은 위 42% 안에 들어가고, 글은 아래 칸 가운데 */
+  .hx-panel.hx-sheet, .hx-panel.hx-cutout, .hx-panel.hx-pair {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--phf, 42%) minmax(0, 1fr); align-content: stretch;
+    padding: 64px var(--gutter) 52px; row-gap: 3svh;
+  }
+  .hx-panel.hx-sheet > .hx-media, .hx-panel.hx-cutout > .hx-media, .hx-panel.hx-pair > .hx-media { height: 100%; order: 0; justify-self: center; }
+  .hx-panel.hx-sheet .hx-media img, .hx-panel.hx-cutout:not(.hx-bleed) .hx-media img { height: 100%; width: auto; max-width: 100%; }
+  figure.hx-pair img { height: auto; max-height: 100%; width: calc(50% - 8px); object-fit: contain; }
+  .hx-panel.hx-sheet .hx-text, .hx-panel.hx-cutout .hx-text, .hx-panel.hx-pair .hx-text { align-self: start; justify-self: stretch; max-width: none; }
+}
+@media (max-width: 900px) {
+  /* Frying Pan 고유 연출 — 모바일에서는 그림이 위 칸(약 40%)을 벗어나 글을 덮지 않게 */
+  .hx-then { height: 40svh; top: 0; left: 50%; translate: -50% 0; }                 /* 도면이 떨어진 자리에 내려오는 사진 */
+  .hx-panel.hx-cutout.hx-bleed .hx-media { align-items: flex-end; height: 100%; overflow: visible; }
+  .hx-bleed .hx-media img { height: calc(100% + 64px + 8svh); margin-top: 0; }      /* 위로 넘쳐 잘린 윗변은 화면 밖 */
+  .hx-diag { --di: 112vw; }
+  .hx-diag .hx-media img { top: 0; left: -14vw; }                                    /* 넥이 잘린 왼쪽 아래 모서리는 화면 밖 */
+}
+@media (max-width: 900px) {
+  :root[lang] .hx-panel[data-dense] .block p { font-size: 15px; line-height: 1.4; margin-bottom: 9px; }
+  :root[lang="ko"] .hx-panel[data-dense] .block p, :root[lang="ja"] .hx-panel[data-dense] .block p { font-size: 14.5px !important; line-height: 1.65; }
+}
+@media (max-width: 900px) {
+  /* ===== 모바일 들머리 — 물건이 화면 위쪽을 크게 채우고, 제목·연도는 아래 =====
+     잘린 끝은 늘 화면 밖으로: 넥이 잘린 바디는 위로, 눕힌 바디(ES-335)는 왼쪽으로 */
+  /* 물건(바디·앰프·페달) — 억지로 키우지 않고 위쪽 칸 가운데에 온전히 담는다 */
+  :is(#ch-es-150, #ch-es-175, #ch-les-paul-goldtop, #ch-gretsch-6120, #ch-flying-v, #ch-explorer, #ch-jazzmaster, #ch-ibanez-rg550, #ch-es-335, #ch-strandberg-boden,
+      #ch-bassman, #ch-tweed-deluxe, #ch-vox-ac30, #ch-maestro-fz1, #ch-marshall-jtm45, #ch-twin-reverb, #ch-marshall-super-lead, #ch-fuzz-face,
+      #ch-vox-v846, #ch-roland-re-201, #ch-boss-ds-1, #ch-proco-rat, #ch-ibanez-ts808, #ch-marshall-jcm800, #ch-klon-centaur, #ch-kemper-profiler) .ch-head .ch-entry.ch-entry--half img {
+    left: 6vw; top: calc(64px + 2svh); width: 88vw; height: 54svh; object-fit: contain; object-position: 50% 50%;
+  }
+  /* 아래에서 솟는 들머리도 제목은 아래쪽에 — 물건이 위로 갔으므로 */
+  .chapter .ch-head.has-entry--half.has-entry--rise, .chapter .ch-head.has-entry--half.has-entry--rise.has-entry--drop { --tb: 15svh; }
+}
+@media (max-width: 900px) {
+  /* 본문 크기 통일 — 챕터 전용 규칙(18·21px)이 모바일까지 따라오지 않게 */
+  :root[lang="en"] .chapter .block p { font-size: 16.5px !important; line-height: 1.46 !important; }
+  :root[lang="en"] .chapter .hx-spread .block p, :root[lang="en"] .chapter .hx-panel[data-dense] .block p { font-size: 15px !important; line-height: 1.45 !important; }
+  :root[lang="en"] .chapter .gl-big .block p, :root[lang="en"] .chapter .hx-bigtext .block p { font-size: clamp(21px, 6vw, 27px) !important; line-height: 1.25 !important; }
+}
+
+/* 좁은 화면(≤760px) 머리 메뉴 — 로고와 햄버거 버튼만. 펼치면 크림 바탕이 화면을 덮고 큰 메뉴·언어 버튼이 나온다 (버튼은 js/i18n.js) */
+.menu-btn { display: none; }
+@media (max-width: 760px) {
+  .bar, .topbar { grid-template-columns: auto 1fr auto; }
+  .bar-nav, .topnav, .bar .lang, .topbar .lang { display: none; }
+  .menu-btn {
+    grid-column: 3; justify-self: end; display: grid; place-content: center; gap: 6px;
+    width: 44px; height: 44px; margin: -12px -12px -12px 0; padding: 0;
+    background: none; border: 0; color: inherit; cursor: pointer; pointer-events: auto;
+  }
+  .menu-btn i { display: block; width: 22px; height: 1.5px; background: currentColor; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+  .is-open .menu-btn i:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .is-open .menu-btn i:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  .bar.is-open, .topbar.is-open { mix-blend-mode: normal; color: #15130f; opacity: 1; }
+  .bar.is-open::before, .topbar.is-open::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #ece9e1; }
+  .is-open .bar-nav, .is-open .topnav {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    position: fixed; left: 18px; right: 18px; top: 104px;
+    font-family: var(--f-title); font-weight: 800; font-size: clamp(38px, 12vw, 56px); line-height: 1.04; letter-spacing: -.03em; text-transform: uppercase;
+  }
+  .is-open .bar-nav a, .is-open .topnav a { opacity: 1; text-decoration: none; padding: 4px 0; }
+  .is-open .bar-nav a[aria-current], .is-open .topnav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
+  .is-open .lang { display: flex; position: fixed; left: 18px; bottom: 36px; gap: 22px; font-size: 14px; letter-spacing: .08em; }
+  .is-open .lang button { padding: 12px 0; }
+  html.menu-open, html.menu-open body { overflow: hidden; }
+}
+/* 태블릿 세로(601~900px) — 쌓인 칸의 글은 한 줄 70자 안팎으로 */
+@media (min-width: 601px) and (max-width: 900px) {
+  .hx-photohalf .hx-text, .hx-photohalf.side-r .hx-text, .hx-sheets .hx-text,
+  .hx-panel.hx-sheet .hx-text, .hx-panel.hx-cutout .hx-text, .hx-panel.hx-pair .hx-text { max-width: 34em; justify-self: start; }
+}
+
+/* ===== 지금 연도 — 레일이 보이는 넓은 화면에서는 숨기고, 좁은 화면에서는 모델 목록을 여는 버튼 ===== */
+#nowyear { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; pointer-events: none; }
+body.past-intro #nowyear { pointer-events: auto; }
+@media (min-width: 1101px) { #nowyear { display: none; } }
+@media (max-width: 1100px) {
+  /* 누르는 자리는 넓게(44px), 글자 자리는 그대로. 위로 열린다는 표시로 작은 꺾쇠 */
+  #nowyear { bottom: 10px; padding: 12px 16px 12px 0; display: inline-flex; align-items: center; gap: 8px; }
+  #nowyear::after { content: ""; width: 6px; height: 6px; border-left: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: translateY(2px) rotate(45deg); }
+}
+/* 좁은 화면 레일 — 평소엔 숨고(누르는 것도 막는다), 연도 버튼으로 열면 데스크톱과 같은 펼친 레일(목록·진행선·막)이 나온다 */
+@media (max-width: 1100px) {
+  body.past-intro #rail { pointer-events: none; }
+  body.past-intro.rail-open #rail { pointer-events: auto; }
+  body:not(.rail-open) .rail-track { opacity: 0; }
+  .rail-veil { width: 100vw; }
+  #rail { touch-action: none; }
+}
+@media (max-width: 1100px) { #rail button { font-size: 12px; } }
+/* 모바일 갤러리 글 조각 — 화면 폭(양옆 여백 제외)을 넘지 않게. 몇 챕터에만 있던 규칙을 모두에 */
+@media (max-width: 900px) { .gl-txt { max-width: calc(100vw - 2 * var(--gutter)); } }
+/* 모바일 3D — 글은 화면 아래에 오므로, 글이 나올 때 켜지는 막(--sl/--sr)을 아래에서 올라오는 그라데이션으로 */
+@media (max-width: 900px) {
+  .m3-scrim { display: block; top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 62%; }
+  .m3-scrim.l, .m3-scrim.r { background: linear-gradient(to top, rgba(11, 10, 9, .92) 0, rgba(11, 10, 9, .82) 50%, rgba(11, 10, 9, 0) 100%); }
+}
+@media (max-width: 900px) {
+  /* 한국어·일본어 본문 — 모바일은 15.5px(영어 16.5px와 눈높이가 맞는 크기), 넘치는 칸만 14.5px */
+  :root[lang="ko"] .chapter .block p, :root[lang="ja"] .chapter .block p { font-size: 15.5px !important; line-height: 1.7 !important; }
+  :root[lang="ko"] .chapter .hx-panel[data-dense] .block p, :root[lang="ja"] .chapter .hx-panel[data-dense] .block p,
+  :root[lang="ko"] .chapter .hx-spread .block p, :root[lang="ja"] .chapter .hx-spread .block p { font-size: 14.5px !important; line-height: 1.62 !important; }
+  .hx-panel.hx-sheets { grid-template-rows: var(--phf, 38%) minmax(0, 1fr); }
+}

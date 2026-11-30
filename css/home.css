@@ -67,17 +67,6 @@ a:focus-visible, [tabindex]:focus-visible { outline: 2px solid currentColor; out
 /* ---------- 프리로더 — 밀착 인화지. 칸의 사진은 첫 화면 자료와 같은 요소라 JS가 자리를 잡는다 ---------- */
 .pre { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
 body.pre-gone .pre { display: none; }
-.pre-foot {
-  position: absolute; left: 50%; top: 70%; translate: -50% 0;
-  display: grid; justify-items: center; gap: 12px; width: min(320px, 70vw);
-  transition: opacity .3s var(--ease), translate .3s var(--ease);
-}
-/* 퍼지기 시작하면 막대와 연도는 먼저, 조금만 움직이며 물러난다 */
-body.pre-release .pre-foot { opacity: 0; translate: -50% 4px; }
-/* 칸 아래 연도 — 작게, Timeline 레일의 연도와 같은 글꼴 */
-.pre-year { font: 700 13px/1 var(--f-title); letter-spacing: .02em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.pre-bar { position: relative; width: 100%; height: 1px; background: rgba(21, 19, 15, .16); }
-.pre-bar i { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(var(--load, 0)); transition: transform .3s var(--ease); }
 
 /* ---------- 흩어진 자료 ---------- */
 /* 첫 화면은 한 화면 — 스크롤하면 곧바로 섹션이 올라온다 */
@@ -112,11 +101,6 @@ body.pre-release .pre-foot { opacity: 0; translate: -50% 4px; }
 .hero h1 .sf { font-family: var(--f-serif); font-style: normal; font-weight: 400; letter-spacing: -.01em; }
 .hx-w { display: inline-block; white-space: nowrap; }
 .hx-c { display: inline-block; -webkit-text-stroke: 0 currentColor; paint-order: stroke fill; }
-/* 가운데 글 뒤를 살짝 밝혀, 뒤로 지나가는 자료 위에서도 읽힌다 */
-.hero::before {
-  content: ""; position: absolute; inset: -18% -14%; z-index: -1;
-  background: radial-gradient(closest-side, rgba(236, 233, 225, .92), rgba(236, 233, 225, .6) 55%, rgba(236, 233, 225, 0));
-}
 
 /* 가운데 문장과 안내 — 사진이 제자리에 닿을 즈음 맺힌다(투명도 + 살짝 위치 + 흐림) */
 .hero h1 { transition: opacity .8s var(--ease), filter .8s var(--ease), translate .8s var(--ease); }
@@ -172,8 +156,6 @@ body.is-booting .cue { opacity: 0; }
 
 /* ---------- 좁은 화면 ---------- */
 @media (max-width: 760px) {
-  .bar { grid-template-columns: auto 1fr; }
-  .bar-nav { justify-self: end; gap: 14px; font-size: 11px; }
   .hero { width: calc(100vw - 2 * var(--gutter)); }
   .hero h1 { font-size: clamp(30px, 10.4vw, 52px); line-height: .92; }
   .panel-body { grid-template-columns: 1fr; row-gap: 22px; }
@@ -181,6 +163,56 @@ body.is-booting .cue { opacity: 0; }
 
 /* ---------- 움직임 줄이기 — 다가오는 장면과 넘기기 없이 바뀐다 ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .pre-foot, .pre-bar i, .hero h1, .cue { transition: none !important; }
+  .hero h1, .cue { transition: none !important; }
   .cue::after { animation: none; transform: none; }
+}
+
+/* 언어 — 버튼은 Timeline과 같게. 한글·가나는 라틴 글꼴 뒤의 글꼴로 (명조는 js/i18n.js가 그 언어일 때만 받는다: 한국어 마루 부리, 일본어 Shippori Mincho) */
+.lang { display: flex; gap: 8px; font-size: 12px; letter-spacing: .06em; justify-self: end; }
+.lang button { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; opacity: .35; }
+.lang button.is-on { opacity: 1; }
+:root[lang="ko"] { --f-serif: "Instrument Serif", "MaruBuri", "AppleMyungjo", serif; --f-title: "Inter Tight", "Apple SD Gothic Neo", sans-serif; }
+:root[lang="ja"] { --f-serif: "Instrument Serif", "Shippori Mincho", "Hiragino Mincho ProN", serif; --f-title: "Inter Tight", "Hiragino Sans", sans-serif; }
+:root[lang="ko"] body { word-break: keep-all; }
+/* 한·일 제목 — 고딕(시스템)과 명조(마루 부리)를 섞으면 크기·굵기·기준선이 따로 놀았다.
+   고딕은 Pretendard 가변으로 쓴다. 한글은 좁힐 수 없어 조금 작게, 줄 간격은 넉넉히 */
+:root[lang="ko"] .hero h1 { font-family: "Pretendard Variable", var(--f-title); }
+:root[lang="ja"] .hero h1 { font-family: "Pretendard JP Variable", var(--f-title); }
+:root[lang="ko"] .hero h1, :root[lang="ja"] .hero h1 { font-weight: 700; letter-spacing: -.045em; line-height: 1.12; font-size: clamp(30px, 4.3vw, 100px); }
+/* 강조 낱말은 영어처럼 명조 — 한국어 마루 부리, 일본어 Shippori Mincho(사용자 지시 2026-11-30). 호버는 영어와 같은 외곽선 굵기 */
+:root[lang="ko"] .hero h1 .sf { font-family: "MaruBuri", serif; }
+:root[lang="ja"] .hero h1 .sf { font-family: "Shippori Mincho", serif; }
+:root[lang="ko"] .hero h1 .sf, :root[lang="ja"] .hero h1 .sf { font-weight: 400; letter-spacing: -.03em; }
+:root[lang="ja"] .hero h1 { font-feature-settings: "palt"; }   /* 「、」「。」 뒤 빈 칸을 좁힌다 */
+/* 명조 낱말을 고딕과 같은 높이로 — 제목에 쓰인 글자마다 잉크 높이를 재서 맞춘 배율(마루 부리는 5.5% 크고 6.7% 아래에 앉음, Shippori는 5.2% 작음).
+   커진 만큼 위로 뜨는 중심은 top으로 되돌린다 */
+:root[lang="ko"] .hero h1 .sf { font-size: .947em; position: relative; top: -.088em; }
+:root[lang="ja"] .hero h1 .sf { font-size: 1.052em; position: relative; top: .019em; }
+:root[lang="ko"] .panel-desc, :root[lang="ja"] .panel-desc { line-height: 1.5; }   /* 한·일 섹션 설명 행간 */
+
+/* 좁은 화면(≤760px) 머리 메뉴 — 로고와 햄버거 버튼만. 펼치면 크림 바탕이 화면을 덮고 큰 메뉴·언어 버튼이 나온다 (버튼은 js/i18n.js) */
+.menu-btn { display: none; }
+@media (max-width: 760px) {
+  .bar, .topbar { grid-template-columns: auto 1fr auto; }
+  .bar-nav, .topnav, .bar .lang, .topbar .lang { display: none; }
+  .menu-btn {
+    grid-column: 3; justify-self: end; display: grid; place-content: center; gap: 6px;
+    width: 44px; height: 44px; margin: -12px -12px -12px 0; padding: 0;
+    background: none; border: 0; color: inherit; cursor: pointer; pointer-events: auto;
+  }
+  .menu-btn i { display: block; width: 22px; height: 1.5px; background: currentColor; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+  .is-open .menu-btn i:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .is-open .menu-btn i:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  .bar.is-open, .topbar.is-open { mix-blend-mode: normal; color: #15130f; opacity: 1; }
+  .bar.is-open::before, .topbar.is-open::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #ece9e1; }
+  .is-open .bar-nav, .is-open .topnav {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    position: fixed; left: 18px; right: 18px; top: 104px;
+    font-family: var(--f-title); font-weight: 800; font-size: clamp(38px, 12vw, 56px); line-height: 1.04; letter-spacing: -.03em; text-transform: uppercase;
+  }
+  .is-open .bar-nav a, .is-open .topnav a { opacity: 1; text-decoration: none; padding: 4px 0; }
+  .is-open .bar-nav a[aria-current], .is-open .topnav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
+  .is-open .lang { display: flex; position: fixed; left: 18px; bottom: 36px; gap: 22px; font-size: 14px; letter-spacing: .08em; }
+  .is-open .lang button { padding: 12px 0; }
+  html.menu-open, html.menu-open body { overflow: hidden; }
 }

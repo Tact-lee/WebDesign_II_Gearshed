@@ -198,8 +198,6 @@ body.is-src .foot { display: none; }
 
 /* ---------- 좁은 화면 — 최소한만. 모바일 정리는 마지막에 ---------- */
 @media (max-width: 760px) {
-  .bar { grid-template-columns: auto 1fr; }
-  .bar-nav { justify-self: end; gap: 14px; font-size: 11px; }
   .title h1 { font-size: 24vw; }
   .title p { font-size: 19px; }
   .t-cap b { font-size: 13px; }
@@ -219,6 +217,44 @@ body.is-src .foot { display: none; }
 }
 
 
-/* 정렬을 바꾸는 동안 구로 모여 있을 때 — 제목·묶음 이름·사진 이름은 잠시 숨긴다 */
-body.is-gather .title, body.is-gather .glabel, body.is-gather .t-cap { opacity: 0 !important; }
-body.is-gather .title { filter: blur(8px); scale: .96; }
+
+/* 언어 — 버튼은 Timeline과 같게. 한글·가나는 라틴 글꼴 뒤의 글꼴로 (명조는 js/i18n.js가 그 언어일 때만 받는다: 한국어 마루 부리, 일본어 Shippori Mincho) */
+.lang { display: flex; gap: 8px; font-size: 12px; letter-spacing: .06em; justify-self: end; }
+.lang button { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; opacity: .35; }
+.lang button.is-on { opacity: 1; }
+:root[lang="ko"] { --f-serif: "Instrument Serif", "MaruBuri", "AppleMyungjo", serif; --f-title: "Inter Tight", "Apple SD Gothic Neo", sans-serif; }
+:root[lang="ja"] { --f-serif: "Instrument Serif", "Shippori Mincho", "Hiragino Mincho ProN", serif; --f-title: "Inter Tight", "Hiragino Sans", sans-serif; }
+:root[lang="ko"] body { word-break: keep-all; }
+:root[lang="ko"] .src p, :root[lang="ja"] .src p { line-height: 1.7; }   /* 한·일 출처 설명 행간 */
+
+/* 프리로더 — 회색 박스가 사진으로 채워지는 동안 제목과 아래 버튼은 숨겨 두고, 다 차면 나타난다 */
+body.is-boot .title { opacity: 0; filter: blur(8px); scale: .96; }
+.sorter, .src-link { transition: opacity .5s var(--ease); }
+body.is-boot .sorter, body.is-boot .src-link { opacity: 0; pointer-events: none; }
+
+/* 좁은 화면(≤760px) 머리 메뉴 — 로고와 햄버거 버튼만. 펼치면 크림 바탕이 화면을 덮고 큰 메뉴·언어 버튼이 나온다 (버튼은 js/i18n.js) */
+.menu-btn { display: none; }
+@media (max-width: 760px) {
+  .bar, .topbar { grid-template-columns: auto 1fr auto; }
+  .bar-nav, .topnav, .bar .lang, .topbar .lang { display: none; }
+  .menu-btn {
+    grid-column: 3; justify-self: end; display: grid; place-content: center; gap: 6px;
+    width: 44px; height: 44px; margin: -12px -12px -12px 0; padding: 0;
+    background: none; border: 0; color: inherit; cursor: pointer; pointer-events: auto;
+  }
+  .menu-btn i { display: block; width: 22px; height: 1.5px; background: currentColor; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+  .is-open .menu-btn i:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .is-open .menu-btn i:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  .bar.is-open, .topbar.is-open { mix-blend-mode: normal; color: #15130f; opacity: 1; }
+  .bar.is-open::before, .topbar.is-open::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #ece9e1; }
+  .is-open .bar-nav, .is-open .topnav {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    position: fixed; left: 18px; right: 18px; top: 104px;
+    font-family: var(--f-title); font-weight: 800; font-size: clamp(38px, 12vw, 56px); line-height: 1.04; letter-spacing: -.03em; text-transform: uppercase;
+  }
+  .is-open .bar-nav a, .is-open .topnav a { opacity: 1; text-decoration: none; padding: 4px 0; }
+  .is-open .bar-nav a[aria-current], .is-open .topnav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
+  .is-open .lang { display: flex; position: fixed; left: 18px; bottom: 36px; gap: 22px; font-size: 14px; letter-spacing: .08em; }
+  .is-open .lang button { padding: 12px 0; }
+  html.menu-open, html.menu-open body { overflow: hidden; }
+}

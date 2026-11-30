@@ -1,3 +1,15 @@
+import { lang, applyStatic } from './i18n.js?v=202612010249';
+
+applyStatic('home');
+if (lang !== 'en') {   // 제목의 읽기용 이름도 번역한 두 줄로
+  const h = document.getElementById('h-title');
+  h.setAttribute('aria-label', [...h.querySelectorAll('.hl')].map((e) => e.textContent).join(' '));
+  // 한·일 제목은 Pretendard 가변 한 가족(굵기 45–920)으로 — 호버 때 굵기가 끊기지 않고 이어진다 (css/home.css)
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = `https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable${lang === 'ja' ? '-jp' : ''}-dynamic-subset.min.css`;
+  document.head.appendChild(l);
+}
 /* =========================================================
    GEARSHED — 첫 화면(랜딩)
    1) 프리로더 = 밀착 인화지: 들어올 때마다. 가운데 바둑판 칸에 모든 자료가 챕터 순서대로 한 장씩 맺히고,
@@ -20,44 +32,61 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------- 자료 — 파일, 종류(cut 누끼 · ph 사진 · doc 광고·특허), 챕터 ---------- */
 const ITEMS = [
-  ['frying-pan.png', 'cut', 'frying-pan'], ['f-ad-1930s.jpg', 'doc', 'frying-pan'], ['f-patent-1932.jpg', 'doc', 'frying-pan'], ['f-archive.jpg', 'ph', 'frying-pan'],
-  ['es-150.png', 'cut', 'es-150'], ['f-charlie.jpg', 'ph', 'es-150'], ['f-gibson-ad.jpg', 'doc', 'es-150'], ['f-catalog.jpg', 'doc', 'es-150'], ['f-launch.jpg', 'ph', 'es-150'],
-  ['es-175.png', 'cut', 'es-175'], ['f-players-175.jpg', 'ph', 'es-175'],
-  ['les-paul-goldtop.png', 'cut', 'les-paul-goldtop'], ['f-sensation.jpg', 'doc', 'les-paul-goldtop'], ['f-gold.jpg', 'ph', 'les-paul-goldtop'],
-  ['bassman.png', 'cut', 'bassman'], ['f-n59-chassis.jpg', 'ph', 'bassman'],
-  ['f-drafting.jpg', 'ph', 'stratocaster'], ['f-cashbox.jpg', 'doc', 'stratocaster'],
-  ['gretsch-6120.png', 'cut', 'gretsch-6120'], ['f-cochran.jpg', 'ph', 'gretsch-6120'], ['f-head-1957.jpg', 'ph', 'gretsch-6120'], ['f-western-head.jpg', 'ph', 'gretsch-6120'],
-  ['tweed-deluxe.png', 'cut', 'tweed-deluxe'], ['f-chassis56.jpg', 'ph', 'tweed-deluxe'],
-  ['es-335.png', 'cut', 'es-335'], ['f-paf58.jpg', 'ph', 'es-335'], ['f-clapton.jpg', 'ph', 'es-335'],
-  ['f-albert-king.jpg', 'ph', 'flying-v'], ['f-patent-v.jpg', 'doc', 'flying-v'],
-  ['f-patent-explorer.jpg', 'doc', 'explorer'], ['f-korina-head.jpg', 'ph', 'explorer'],
-  ['vox-ac30.png', 'cut', 'vox-ac30'], ['f-beatles.jpg', 'ph', 'vox-ac30'], ['f-brian-may.jpg', 'ph', 'vox-ac30'], ['f-top-boost.jpg', 'ph', 'vox-ac30'], ['f-shadows.jpg', 'ph', 'vox-ac30'],
-  ['f-derek-trucks.jpg', 'ph', 'gibson-sg'], ['f-sg-head.jpg', 'ph', 'gibson-sg'],
-  ['maestro-fz1.png', 'cut', 'maestro-fz1'], ['f-marty-robbins.jpg', 'ph', 'maestro-fz1'], ['f-ad-1962.jpg', 'doc', 'maestro-fz1'], ['f-fz1-board.jpg', 'ph', 'maestro-fz1'],
-  ['marshall-jtm45.png', 'cut', 'marshall-jtm45'], ['f-jim-drums.jpg', 'ph', 'marshall-jtm45'], ['f-early-chassis.jpg', 'ph', 'marshall-jtm45'],
-  ['twin-reverb.png', 'cut', 'twin-reverb'], ['f-panel-1966.jpg', 'ph', 'twin-reverb'],
+  ['frying-pan.webp', 'cut', 'frying-pan'], ['f-ad-1930s.webp', 'doc', 'frying-pan'], ['f-patent-1932.webp', 'doc', 'frying-pan'], ['f-archive.webp', 'ph', 'frying-pan'],
+  ['es-150.webp', 'cut', 'es-150'], ['f-charlie.webp', 'ph', 'es-150'], ['f-gibson-ad.webp', 'doc', 'es-150'], ['f-catalog.webp', 'doc', 'es-150'], ['f-launch.webp', 'ph', 'es-150'],
+  ['es-175.webp', 'cut', 'es-175'], ['f-players-175.webp', 'ph', 'es-175'],
+  ['les-paul-goldtop.webp', 'cut', 'les-paul-goldtop'], ['f-sensation.webp', 'doc', 'les-paul-goldtop'], ['f-gold.webp', 'ph', 'les-paul-goldtop'],
+  ['bassman.webp', 'cut', 'bassman'], ['f-n59-chassis.webp', 'ph', 'bassman'],
+  ['f-drafting.webp', 'ph', 'stratocaster'], ['f-cashbox.webp', 'doc', 'stratocaster'],
+  ['gretsch-6120.webp', 'cut', 'gretsch-6120'], ['f-cochran.webp', 'ph', 'gretsch-6120'], ['f-head-1957.webp', 'ph', 'gretsch-6120'], ['f-western-head.webp', 'ph', 'gretsch-6120'],
+  ['tweed-deluxe.webp', 'cut', 'tweed-deluxe'], ['f-chassis56.webp', 'ph', 'tweed-deluxe'],
+  ['es-335.webp', 'cut', 'es-335'], ['f-paf58.webp', 'ph', 'es-335'], ['f-clapton.webp', 'ph', 'es-335'],
+  ['f-albert-king.webp', 'ph', 'flying-v'], ['f-patent-v.webp', 'doc', 'flying-v'],
+  ['f-patent-explorer.webp', 'doc', 'explorer'], ['f-korina-head.webp', 'ph', 'explorer'],
+  ['vox-ac30.webp', 'cut', 'vox-ac30'], ['f-beatles.webp', 'ph', 'vox-ac30'], ['f-brian-may.webp', 'ph', 'vox-ac30'], ['f-top-boost.webp', 'ph', 'vox-ac30'], ['f-shadows.webp', 'ph', 'vox-ac30'],
+  ['f-derek-trucks.webp', 'ph', 'gibson-sg'], ['f-sg-head.webp', 'ph', 'gibson-sg'],
+  ['maestro-fz1.webp', 'cut', 'maestro-fz1'], ['f-marty-robbins.webp', 'ph', 'maestro-fz1'], ['f-ad-1962.webp', 'doc', 'maestro-fz1'], ['f-fz1-board.webp', 'ph', 'maestro-fz1'],
+  ['marshall-jtm45.webp', 'cut', 'marshall-jtm45'], ['f-jim-drums.webp', 'ph', 'marshall-jtm45'], ['f-early-chassis.webp', 'ph', 'marshall-jtm45'],
+  ['twin-reverb.webp', 'cut', 'twin-reverb'], ['f-panel-1966.webp', 'ph', 'twin-reverb'],
+  ['f-burst.webp', 'ph', 'les-paul-standard'], ['f-patent-humbucker.webp', 'doc', 'les-paul-standard'],
+  ['jazzmaster.webp', 'cut', 'jazzmaster'], ['f-costello.webp', 'ph', 'jazzmaster'],
+  ['rickenbacker-325.webp', 'cut', 'rickenbacker-325'], ['f-sullivan.webp', 'ph', 'rickenbacker-325'],
+  ['marshall-super-lead.webp', 'cut', 'marshall-super-lead'], ['f-hendrix-1967.webp', 'ph', 'marshall-super-lead'],
+  ['fuzz-face.webp', 'cut', 'fuzz-face'], ['f-ladyland-ad.webp', 'doc', 'fuzz-face'],
+  ['vox-v846.webp', 'cut', 'vox-v846'], ['f-miles.webp', 'ph', 'vox-v846'], ['f-wah-flyer.webp', 'doc', 'vox-v846'],
+  ['roland-re-201.webp', 'cut', 'roland-re-201'], ['f-black-ark.webp', 'ph', 'roland-re-201'], ['f-re201-brochure.webp', 'doc', 'roland-re-201'],
+  ['boss-ds-1.webp', 'cut', 'boss-ds-1'], ['f-nirvana.webp', 'ph', 'boss-ds-1'],
+  ['proco-rat.webp', 'cut', 'proco-rat'], ['f-burnham.webp', 'ph', 'proco-rat'],
+  ['ibanez-ts808.webp', 'cut', 'ibanez-ts808'], ['f-srv.webp', 'ph', 'ibanez-ts808'],
+  ['marshall-jcm800.webp', 'cut', 'marshall-jcm800'], ['f-jcm800-ad.webp', 'doc', 'marshall-jcm800'],
+  ['prs-custom-24.webp', 'cut', 'prs-custom-24'], ['f-young-paul.webp', 'ph', 'prs-custom-24'],
+  ['ibanez-rg550.webp', 'cut', 'ibanez-rg550'], ['f-vai.webp', 'ph', 'ibanez-rg550'],
+  ['klon-centaur.webp', 'cut', 'klon-centaur'], ['f-klon-bench.webp', 'ph', 'klon-centaur'],
+  ['kemper-profiler.webp', 'cut', 'kemper-profiler'], ['f-kemper.webp', 'ph', 'kemper-profiler'],
+  ['strandberg-boden.webp', 'cut', 'strandberg-boden'], ['f-holdsworth.webp', 'ph', 'strandberg-boden'],
 ].map(([file, kind, ch]) => ({ file, kind, ch, src: `assets/home/${file}` }));
 const byFile = Object.fromEntries(ITEMS.map((it) => [it.file, it]));
 
 // 첫 화면 구도 — 파일, 화면 비율(x, y %), 높이(svh). 가운데 문장 자리는 비워 둔다
 const HERO_WIDE = [
-  ['es-150.png', 8, 30, 34], ['f-ad-1930s.jpg', 22, 15, 17], ['f-cochran.jpg', 36, 12, 15], ['maestro-fz1.png', 50, 16, 8],
-  ['f-patent-v.jpg', 63, 13, 16], ['marshall-jtm45.png', 77, 8, 6], ['les-paul-goldtop.png', 91, 36, 34], ['f-brian-may.jpg', 78, 30, 13],
-  ['f-chassis56.jpg', 21, 47, 10], ['frying-pan.png', 16, 77, 36], ['f-sensation.jpg', 31, 84, 16], ['bassman.png', 46, 85, 12],
-  ['f-clapton.jpg', 60, 87, 13], ['twin-reverb.png', 73, 84, 12], ['gretsch-6120.png', 86, 79, 32], ['f-paf58.jpg', 3.5, 62, 11],
+  ['es-150.webp', 8, 30, 34], ['f-ad-1930s.webp', 22, 15, 17], ['f-cochran.webp', 36, 12, 15], ['maestro-fz1.webp', 50, 16, 8],
+  ['f-re201-brochure.webp', 63, 13, 16], ['marshall-jtm45.webp', 77, 8, 6], ['les-paul-goldtop.webp', 91, 36, 34], ['f-brian-may.webp', 78, 30, 13],
+  ['klon-centaur.webp', 14, 42, 8], ['frying-pan.webp', 16, 77, 36], ['f-sensation.webp', 31, 84, 16], ['bassman.webp', 46, 85, 12],
+  ['f-srv.webp', 60, 87, 13], ['twin-reverb.webp', 73, 84, 12], ['prs-custom-24.webp', 86, 79, 34], ['f-nirvana.webp', 3.5, 62, 11],
 ];
 const HERO_SLIM = [
-  ['es-150.png', 14, 19, 24], ['f-ad-1930s.jpg', 50, 13, 10], ['les-paul-goldtop.png', 86, 21, 24],
-  ['marshall-jtm45.png', 36, 30, 3.6], ['maestro-fz1.png', 68, 31, 5.5],
-  ['frying-pan.png', 14, 79, 26], ['f-cochran.jpg', 50, 70, 10], ['gretsch-6120.png', 86, 80, 24],
+  ['es-150.webp', 14, 19, 24], ['f-ad-1930s.webp', 50, 13, 10], ['les-paul-goldtop.webp', 86, 21, 24],
+  ['marshall-jtm45.webp', 36, 30, 3.6], ['maestro-fz1.webp', 68, 31, 5.5],
+  ['frying-pan.webp', 14, 79, 26], ['f-srv.webp', 50, 70, 10], ['strandberg-boden.webp', 86, 80, 24],
 ];
 // 깊은 곳 자료의 높이(svh) — 종류와 물건에 맞춘다
+const CUT_H = {   // 누끼 높이(svh) — 기타 30, 앰프 콤보 12, 헤드 6, 페달 8, 가로로 긴 물건은 낮게
+  'maestro-fz1.webp': 8, 'marshall-jtm45.webp': 6, 'marshall-super-lead.webp': 6, 'marshall-jcm800.webp': 6,
+  'fuzz-face.webp': 8, 'vox-v846.webp': 9, 'boss-ds-1.webp': 8, 'proco-rat.webp': 8, 'ibanez-ts808.webp': 8, 'klon-centaur.webp': 8,
+  'roland-re-201.webp': 7, 'kemper-profiler.webp': 7, 'rickenbacker-325.webp': 15, 'prs-custom-24.webp': 34,
+};
 const sizeOf = (it) => {
-  if (it.kind === 'cut') {
-    if (it.file.includes('maestro')) return 8;
-    if (it.file.includes('marshall')) return 6;
-    return /vox|tweed|bassman|twin/.test(it.file) ? 12 : 30;
-  }
+  if (it.kind === 'cut') return CUT_H[it.file] ?? (/vox|tweed|bassman|twin/.test(it.file) ? 12 : 30);
   return it.kind === 'doc' ? 18 : 15;
 };
 
@@ -70,7 +99,6 @@ const SPEED = 112;                     // 초당 다가오는 거리 — 한 장
 const inOut = (m) => (m < 0.5 ? 4 * m * m * m : 1 - Math.pow(-2 * m + 2, 3) / 2);
 let nodes = [];
 let order = [];                        // 인화지에 맺히는 순서(챕터 순서) — nodes의 순번
-let loadedCount = 0;
 
 function buildField() {
   const field = $('.field');
@@ -107,7 +135,6 @@ function node(it, x, y, h, z0, old) {
     im.className = `it is-${it.kind}`;
     im.alt = '';
     im.decoding = 'async';
-    im.onload = () => { loadedCount++; };
     im.src = it.src;
   }
   im.style.setProperty('--h', `${h}svh`);
@@ -115,7 +142,7 @@ function node(it, x, y, h, z0, old) {
 }
 
 /* ---------- 밀착 인화지 — 칸의 크기와 자리 ---------- */
-// 인화지에는 47장 모두 넣는다. 첫 화면에서 처음부터 또렷한 자료는 칸에서 제자리로 퍼지고,
+// 인화지에는 자료를 모두 넣는다(2026-11-30 기준 81장). 첫 화면에서 처음부터 또렷한 자료는 칸에서 제자리로 퍼지고,
 // 아직 멀리 있어 옅은 자료는 옅어지지 않고 또렷한 채로 화면 밖으로 날아 나간다(나중에 깊은 곳에서 다시 다가온다)
 let sheetOrder = [];
 const nearRange = () => (NARROW() ? [0.6, 0.85] : [0.45, 0.72]);
@@ -129,7 +156,7 @@ function pickSheet() {
 }
 function sheetGeom(W, H) {
   const n = Math.max(1, sheetOrder.length);
-  const cols = NARROW() ? 6 : 12;
+  const cols = NARROW() ? 8 : 14;   // 81장 — 넓은 화면 14×6, 좁은 화면 8×11
   const rows = Math.ceil(n / cols);
   const gap = NARROW() ? 8 : 12;
   const cell = Math.min((W * (NARROW() ? 0.86 : 0.7) - gap * (cols - 1)) / cols, (H * 0.56 - gap * (rows - 1)) / rows);
@@ -141,7 +168,6 @@ function sheetGeom(W, H) {
 const stage = $('.stage');
 const pin = $('.stage-pin');
 const panels = [...document.querySelectorAll('.panel')];
-const foot = $('.pre-foot');
 const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
 addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch') return;
@@ -223,8 +249,6 @@ function frame(now) {
       el.style.zIndex = m > 0.5 ? Math.round(s * 100) : 50;
       el.style.transform = `translate3d(${(cx - nd.w / 2).toFixed(1)}px, ${(cy - nd.hpx / 2).toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
     });
-    // 진행 막대와 연도는 인화지 바로 아래
-    if (foot) foot.style.top = `${(g.y0 + g.gh + 22).toFixed(0)}px`;
   }
 
   // 섹션 사진 — 올라오는 동안 살짝 줄어들며 자리 잡는다
@@ -323,8 +347,8 @@ function headlineFrame() {
 /* ---------- 공개 범위 — Timeline(js/timeline.js)의 BUILD_UNTIL·BUILD_SKIP을 그대로 읽는다 ---------- */
 async function chapters() {
   const [src, data] = await Promise.all([
-    fetch('js/timeline.js?v=202611240952').then((r) => r.text()),
-    fetch('data/timeline.en.json?v=202611240952').then((r) => r.json()),
+    fetch('js/timeline.js?v=202612010249').then((r) => r.text()),
+    fetch('data/timeline.en.json?v=202612010249').then((r) => r.json()),
   ]);
   const until = (src.match(/const BUILD_UNTIL = '([^']+)'/) || [])[1];
   const skip = ((src.match(/const BUILD_SKIP = \[([^\]]*)\]/) || [])[1] || '').match(/'([^']+)'/g)?.map((s) => s.slice(1, -1)) || [];
@@ -339,10 +363,9 @@ let skipping = false;
 const skip = () => { skipping = true; };
 for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, skip, { passive: true, once: true });
 
+// 한 장이 맺히는 간격 — 자료가 늘어도(47→81장) 인화지가 다 차는 시간은 약 2초로 같게
+const STEP = Math.max(16, Math.round(2000 / ITEMS.length));
 async function sheet(list) {
-  const yr = $('.pre-year');
-  const bar = $('.pre-bar');
-  const yearOf = Object.fromEntries(list.map((c) => [c.id, c.year]));
   const done = () => document.body.classList.add('pre-gone');
   if (REDUCED) {
     pickSheet();
@@ -361,13 +384,10 @@ async function sheet(list) {
       await Promise.race([new Promise((r) => nd.el.addEventListener('load', r, { once: true })), wait(600)]);
     }
     nd.shownAt = performance.now();
-    if (yearOf[nd.it.ch]) yr.textContent = yearOf[nd.it.ch];
-    bar.style.setProperty('--load', (loadedCount / ITEMS.length).toFixed(3));
-    if (!skipping) await wait(42);
+    if (!skipping) await wait(STEP);
   }
-  bar.style.setProperty('--load', 1);
   if (!skipping) await wait(260);
-  // 퍼진다 — 막대와 연도는 먼저 물러나고, 사진이 제자리에 닿을 즈음 가운데 문장이 맺힌다
+  // 퍼진다 — 사진이 제자리에 닿을 즈음 가운데 문장이 맺힌다
   document.body.classList.add('pre-release');
   releasedAt = performance.now();
   await wait(FLY * 0.55);

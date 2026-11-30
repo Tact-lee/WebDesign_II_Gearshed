@@ -173,4 +173,3 @@ export function makeSil(key, { label = '', rotate = 0 } = {}) {
 }
 
 export const shapeOf = (key) => (SIL[key] || SIL.solid).shape;
-export const boxOf = (key) => (SIL[key] || SIL.solid).box;

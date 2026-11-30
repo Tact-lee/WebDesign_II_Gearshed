@@ -9,14 +9,18 @@ const db = (d) => 10 ** (d / 20);
 /* ---------- gear lists, in Timeline order ---------- */
 // bpm/key from the Looperman pages. The loops were not recorded on these guitars; each guitar is paired with one loop.
 export const GUITARS = [
-  { id: 'es-150', year: 1936, brand: 'Gibson', model: 'ES-150', di: 'es-150', bpm: 76, ar: 0.4173 },
-  { id: 'es-175', year: 1949, brand: 'Gibson', model: 'ES-175', di: 'es-175', bpm: 99, ar: 0.4273 },
-  { id: 'les-paul-goldtop', year: 1952, brand: 'Gibson', model: 'Les Paul Goldtop', di: 'les-paul-goldtop', bpm: 120, ar: 0.3564 },
-  { id: 'gretsch-6120', year: 1955, brand: 'Gretsch', model: '6120', di: 'gretsch-6120', bpm: 154, ar: 0.3945 },
-  { id: 'es-335', year: 1958, brand: 'Gibson', model: 'ES-335', di: 'es-335', bpm: 144, ar: 0.39 },
-  { id: 'prs-custom-24', year: 1985, brand: 'PRS', model: 'Custom 24', di: 'prs-custom-24', bpm: 174, ar: 0.3382 },
-  { id: 'strandberg-boden', year: 2012, brand: 'Strandberg', model: 'Boden', di: 'strandberg-boden', bpm: 100, ar: 0.4327 },
-].map((g) => ({ ...g, img: G + g.id + '.png' }));
+  { id: 'es-150', year: 1936, brand: 'Gibson', model: 'ES-150', di: 'es-150', bpm: 76, ar: 0.4173, len: 1029 },
+  // 2026-11-30: 할로우·세미할로우(ES-175·6120)와 Goldtop을 빼고 대표 솔리드바디로. 누끼는 3D 모델과 같은 사양의 제조사 정면 사진(재즈마스터는 챕터의 1959년 개체)
+  { id: 'telecaster', year: 1951, brand: 'Fender', model: 'Telecaster', di: 'telecaster', bpm: 120, ar: 0.3292, len: 984 },
+  { id: 'stratocaster', year: 1954, brand: 'Fender', model: 'Stratocaster', di: 'stratocaster', bpm: 170, ar: 0.3304, len: 991 },
+  { id: 'les-paul-standard', year: 1958, brand: 'Gibson', model: 'Les Paul Standard', di: 'les-paul-standard', bpm: 154, ar: 0.3388, len: 997 },
+  { id: 'es-335', year: 1958, brand: 'Gibson', model: 'ES-335', di: 'es-335', bpm: 144, ar: 0.39, len: 1080 },
+  { id: 'jazzmaster', year: 1958, brand: 'Fender', model: 'Jazzmaster', di: 'jazzmaster', bpm: 77, ar: 0.3337, len: 1022 },
+  { id: 'gibson-sg', year: 1961, brand: 'Gibson', model: 'SG', di: 'gibson-sg', bpm: 99, ar: 0.3316, len: 984 },
+  { id: 'prs-custom-24', year: 1985, brand: 'PRS', model: 'Custom 24', di: 'prs-custom-24', bpm: 174, ar: 0.3382, len: 972 },
+  { id: 'strandberg-boden', year: 2012, brand: 'Strandberg', model: 'Boden', di: 'strandberg-boden', bpm: 100, ar: 0.4327, len: 850 },
+// len: 전체 길이(mm, 카탈로그 기준 근사) — 화면에서 기타끼리 실제 크기 비율을 맞춘다. 가장 긴 기타가 1
+].map((g, _, all) => ({ ...g, img: G + g.id + '.webp', k: g.len / Math.max(...all.map((x) => x.len)) }));
 
 /* ---------- helpers ---------- */
 const IN = (n) => n.in || n;
@@ -182,7 +186,7 @@ export const PEDALS = [
       return { in: io, out: tone.out };
     },
   },
-].map((p) => ({ ...p, img: G + p.id + '.png' }));
+].map((p) => ({ ...p, img: G + p.id + '.webp' }));
 
 /* ---------- amps ---------- */
 // hp: input high-pass · g1/b1: first stage gain and bias · hp2/g2/b2: optional second stage · tone: [type, Hz, Q, dB]
@@ -195,7 +199,7 @@ export const AMPS = [
   { id: 'twin-reverb', year: 1963, brand: 'Fender', model: 'Twin Reverb', ar: 1.2552, hp: 70, g1: 1.5, b1: 0.05, tone: [['lowshelf', 100, 0.7, 3], ['peaking', 600, 0.6, -6], ['highshelf', 3000, 0.7, 4]], pg: 0.8, cab: 'twin2x12', rev: 0.22 },
   { id: 'marshall-super-lead', year: 1965, brand: 'Marshall', model: '1959 Super Lead', ar: 2.3364, hp: 110, g1: 11, b1: 0.2, tone: [['peaking', 700, 0.8, 1.5], ['highshelf', 3000, 0.7, 3]], pg: 4.2, cab: 'greenback4x12' },
   { id: 'marshall-jcm800', year: 1981, brand: 'Marshall', model: 'JCM800 2203', ar: 2.6667, hp: 120, g1: 9, b1: 0.25, hp2: 320, g2: 7, b2: 0.3, tone: [['lowshelf', 100, 0.7, 2], ['peaking', 480, 0.8, -3], ['peaking', 1800, 0.9, 3], ['highshelf', 3500, 0.7, 2]], pg: 2.2, cab: 't75_4x12' },
-].map((a) => ({ ...a, img: G + a.id + '.png' }));
+].map((a) => ({ ...a, img: G + a.id + '.webp' }));
 
 // output levels measured with tools/signal-check.html (clean chain, all seven guitars averaged) — keeps every amp near −18 dBFS RMS
 const TRIM = { 'bassman': -1.1, 'tweed-deluxe': -5.5, 'vox-ac30': -3.6, 'marshall-jtm45': -5.8, 'twin-reverb': 10, 'marshall-super-lead': -8.5, 'marshall-jcm800': -5.4 };
@@ -213,7 +217,7 @@ function buildAmp(ctx, a) {
 }
 
 /* ---------- one complete chain: source level → pedals → amp, with a tap after every stage ---------- */
-// returns { in, out, taps: [dry, after pedal 1, …, after amp], stop() }
+// returns { in, out, taps: [dry, after pedal 1, …, after amp if any], stop() }
 export function buildChain(ctx, pedalIds, ampId, env) {
   const input = gain(ctx, env.inGain), taps = [], stops = [];
   const tap = (n) => { const an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0; OUT(n).connect(an); taps.push(an); };
@@ -224,9 +228,8 @@ export function buildChain(ctx, pedalIds, ampId, env) {
     OUT(last).connect(IN(p)); last = p; tap(p);
     if (p.stop) stops.push(p.stop);
   }
-  const amp = buildAmp(ctx, AMPS.find((x) => x.id === ampId));
-  OUT(last).connect(IN(amp)); tap(amp);
-  return { in: input, out: OUT(amp), taps, stop: () => stops.forEach((s) => { try { s(); } catch {} }) };
+  if (ampId) { const amp = buildAmp(ctx, AMPS.find((x) => x.id === ampId)); OUT(last).connect(IN(amp)); tap(amp); last = amp; }   // no amp: the pedals (or the dry guitar) go straight out
+  return { in: input, out: OUT(last), taps, stop: () => stops.forEach((s) => { try { s(); } catch {} }) };
 }
 
 /* ---------- master: volume → small room → limiter ---------- */
@@ -234,9 +237,9 @@ export function buildMaster(ctx) {
   const input = gain(ctx, 1), vol = gain(ctx, 0), room = ctx.createConvolver(), wet = gain(ctx, 0.1), lim = ctx.createDynamicsCompressor();
   room.buffer = noise(ctx, 0.5, (t, r) => r * Math.exp(-t / 0.09));
   lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
-  input.connect(vol); input.connect(room).connect(wet).connect(vol);
+  input.connect(vol); input.connect(room).connect(wet).connect(vol);   // room only behind an amp; the page sets wet to 0 for a dry guitar
   vol.connect(lim).connect(ctx.destination);
-  return { in: input, vol };
+  return { in: input, vol, wet };
 }
 
 /* ---------- dry recordings ---------- */

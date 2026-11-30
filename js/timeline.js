@@ -5,9 +5,10 @@
    - 스크롤 연출은 rAF 한 개 + IntersectionObserver로만 돌린다
    ========================================================= */
 
-import { makeSil, shapeOf } from './silhouettes.js?v=202611240952';
-import { cutout } from './media.js?v=202611240952';
-import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202611240952';
+import { makeSil, shapeOf } from './silhouettes.js?v=202612010249';
+import { cutout } from './media.js?v=202612010249';
+import { lang, t as tx, applyStatic } from './i18n.js?v=202612010249';
+import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612010249';
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -274,37 +275,11 @@ Promise.race([
 ]).then(runBoot);
 
 /* ---------- 1. 데이터 ---------- */
-/* 언어: ?lang= 이 있으면 그 언어, 없으면 늘 영어(문서 기본값). 고른 언어를 저장해 두지 않는다 — 첫 화면은 언제나 영어 */
-const LANGS = ['en', 'ko', 'ja'];
-const ALIAS = { kr: 'ko', jp: 'ja' };                        // 표기는 EN / KR / JP, 내부 코드는 en / ko / ja
-const qraw = new URLSearchParams(location.search).get('lang');
-const qp = ALIAS[qraw] || qraw;
-const lang = LANGS.includes(qp) ? qp : (document.documentElement.lang || 'en');
-document.documentElement.lang = lang;
-
-// CJK는 본문 글꼴이 따로 필요하다. 해당 언어일 때만 받아 온다
-if (lang !== 'en') {
-  const fam = lang === 'ko' ? 'Noto+Serif+KR' : 'Noto+Serif+JP';
-  const l = document.createElement('link');
-  l.rel = 'stylesheet';
-  l.href = `https://fonts.googleapis.com/css2?family=${fam}:wght@400;600&display=swap`;
-  document.head.appendChild(l);
-}
-
-document.querySelectorAll('.lang button[data-lang]').forEach((b) => {
-  b.classList.toggle('is-on', b.dataset.lang === lang);
-  b.addEventListener('click', () => {
-    if (b.dataset.lang === lang) return;
-    const u = new URL(location.href);
-    if (b.dataset.lang === 'en') u.searchParams.delete('lang');   // 영어는 기본 주소 그대로
-    else u.searchParams.set('lang', b.dataset.lang);
-    u.hash = '';
-    location.href = u.toString();
-  });
-});
+/* 언어(?lang=)·언어 버튼·CJK 글꼴은 js/i18n.js */
+applyStatic('timeline-ui');
 if (new URLSearchParams(location.search).has('notes')) document.body.classList.add('show-notes');
 
-const data = await fetch(`data/timeline.${lang}.json?v=202611240952`).then((r) => r.json());
+const data = await fetch(`data/timeline.${lang}.json?v=202612010249`).then((r) => r.json());
 
 /* 작업 범위 — 지금은 이 챕터까지만 그린다. null 이면 전부 */
 const BUILD_UNTIL = 'strandberg-boden';
@@ -625,7 +600,7 @@ function heroStage(sec, ch) {
 
   const media = (p) => {
     if (p.layout === 'video') {
-      return `<figure class="hx-media hx-video is-video" data-yt="${p.youtube}" data-cap=""><div class="hero-video"></div></figure>`;
+      return `<figure class="hx-media hx-video is-video" data-src="${dir + p.mp4}" data-cap=""><div class="hero-video"></div></figure>`;
     }
     const cls = p.layout === 'sheets' ? 'hx-sheets' : `hx-${p.layout}`;
     return `<figure class="hx-media ${cls}">${(p.images || []).map((s) =>
@@ -677,7 +652,7 @@ if (p.layout === 'photohalf') {
   return `<section class="hx-panel hx-photohalf${p.side === 'r' ? ' side-r' : ''}${p.tone === 'dark' ? ' hx-dark' : ''}${p.fit ? ' hx-phfit' : ''}" data-k="${k}" data-enter="${p.enter || 'slide'}">`
     + `<div class="hx-ph"><img src="${dir + p.image}" alt="${altFor(ch, p.image)}" decoding="async" loading="lazy"${p.pos ? ` style="object-position:${p.pos}"` : ''}></div>`   // pos: 잘라 낼 때 남길 쪽(object-position)
     + `<div class="hx-text">${(p.blocks || [p.block]).map((id) => blockHTML(blk(id), idx[id], false)).join('')}</div>`
-    + (p.audio ? `<div class="hx-aud" data-yt="${p.audio.youtube}" data-start="${p.audio.start || 0}" aria-hidden="true"><div class="hx-vwrap"></div></div>` : '')   // 소리만 — 보이지 않는 플레이어
+    + (p.audio ? `<div class="hx-aud" data-src="${dir + p.audio.mp4}" aria-hidden="true"><div class="hx-vwrap"></div></div>` : '')   // 소리만 — 보이지 않는 플레이어
     + '</section>';
 }
 if (p.layout === 'gallery') {
@@ -712,7 +687,7 @@ if (p.layout === 'collage') {
     + `<div class="hx-text" style="--tx:${tx.x || '60vw'};--ty:${tx.y || '17svh'};--tw:${tx.w || '32vw'}">${blockHTML(blk(p.block), i, false)}</div></section>`;
 }
 if (p.layout === 'videofull') {
-      return `<section class="hx-panel hx-vfull${p.fit === 'top' ? ' hx-vfull--top' : ''}" data-k="${k}" data-enter="${p.enter || 'slide'}" data-yt="${p.youtube}"${p.start ? ` data-start="${p.start}"` : ''}>`
+      return `<section class="hx-panel hx-vfull${p.fit === 'top' ? ' hx-vfull--top' : ''}" data-k="${k}" data-enter="${p.enter || 'slide'}" data-src="${dir + p.mp4}">`
         + '<div class="hx-vwrap"></div><div class="hx-vclick" role="button" aria-label="Play / pause"></div><i class="hx-vpause" aria-hidden="true"></i></section>';
     }
     if (p.layout === 'essay') {
@@ -757,15 +732,7 @@ if (p.layout === 'videofull') {
       ${snaps}
     </div>`;
 
-  sec.querySelectorAll('.hx-vfull').forEach((pn) => {
-    $('.hx-vclick', pn).addEventListener('click', () => {
-      const v = pn._v;
-      if (!v || !v.fr) return;
-      v.paused = !v.paused;
-      v.fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: v.paused ? 'pauseVideo' : 'playVideo', args: [] }), '*');
-      pn.classList.toggle('is-paused', v.paused);
-    });
-  });
+  sec.querySelectorAll('.hx-vfull').forEach((pn) => $('.hx-vclick', pn).addEventListener('click', () => videoToggle(pn)));
 
   const box = $('.hero-layers', sec);
   if (st.whole) box.classList.add('stage--whole');
@@ -805,8 +772,9 @@ if (p.layout === 'videofull') {
     if (!st[k]) return;
     const im = new Image();
     im.className = `stage-img ${cls}`;
-    // 누끼(png)는 제목이 이미 말해 주는 장식, 사진(jpg)은 본문 사진이라 설명을 단다
-    im.alt = /\.png$/i.test(st[k]) ? '' : altFor(ch, st[k]).replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    // 누끼는 제목이 이미 말해 주는 장식, 사진은 본문 사진이라 설명을 단다
+    // shortcut: 모두 webp가 된 뒤로 누끼를 파일 이름(cut·front·back·pickup)으로 가른다, 새 누끼는 이 이름 규칙을 따를 것
+    im.alt = /cut|front|back|pickup/i.test(st[k]) ? '' : altFor(ch, st[k]).replace(/&quot;/g, '"').replace(/&amp;/g, '&');
     im.decoding = 'async';
     im.src = dir + st[k];
     if (st.sizes && st.sizes[k]) im.style.setProperty('--sh', st.sizes[k]);
@@ -861,7 +829,7 @@ function head(ch) {
       <div class="ch-title">
         ${entry ? `<div class="ch-bgyear ch-bgyear--in" aria-hidden="true">${half ? yearReel(ch) : ch.year}</div>` : ''}
         <h2><span class="ch-brand">${esc(ch.brand)}</span> ${esc(ch.model)}${ch.nickname ? `<span class="ch-nick">“${esc(ch.nickname)}”</span>` : ''}</h2>
-        <p class="ch-meta"><span>${ch.year}</span><span>${esc(ch.maker)}</span><span class="cat">${esc(ch.category)}</span></p>
+        <p class="ch-meta"><span>${ch.year}</span><span>${esc(ch.maker)}</span><span class="cat">${esc(tx('timeline-ui', `cat.${ch.category}`, ch.category))}</span></p>
       </div>
     </header>`;
 }
@@ -914,7 +882,7 @@ hero(sec, ch) {
   // 블록 전용 미디어 레이어
   ch.blocks.forEach((b, i) => {
     const m = b.media || {};
-    if (!m.src && !m.youtube) return;
+    if (!m.src && !m.mp4) return;
     const L = document.createElement('figure');
     const motion = m.motion || 'push';
     L.className = 'hero-layer';
@@ -922,9 +890,9 @@ hero(sec, ch) {
     L.dataset.i = String(i);
     L.dataset.cap = m.caption || '';
     L.style.setProperty('--r', '0');
-    if (m.youtube) {
+    if (m.mp4) {
       L.classList.add('is-video');
-      L.dataset.yt = m.youtube;
+      L.dataset.src = dir + m.mp4;
       L.innerHTML = '<div class="hero-video"></div>';
     } else {
       const im = new Image();
@@ -964,7 +932,7 @@ model3d(sec, ch) {
     ? `<figure class="m3-img side-${s.side === 'r' ? 'l' : 'r'}${s.fit ? ' is-fit' : ''}" data-k="${k}"><img src="${a.dir.replace(/\/$/, '')}/${s.image}" alt="${altFor(ch, s.image)}" decoding="async" loading="lazy"${s.pos ? ` style="object-position:${s.pos}"` : ''}></figure>` : '')).join('');   // fit: 문서·인쇄물은 자르지 않고 온전히
   // 전면 영상 칸 — ES-150 영상과 같은 방식(UI 없음, 시작 지점, 자막 끔, 소리는 서서히)
   const vids = shots.map((s, k) => (s.video
-    ? `<section class="m3-video hx-vfull" data-k="${k}" data-yt="${s.video.youtube}" data-start="${s.video.start || 0}">`
+    ? `<section class="m3-video hx-vfull" data-k="${k}" data-src="${a.dir.replace(/\/$/, '')}/${s.video.mp4}">`
       + '<div class="hx-vwrap"></div><div class="hx-vclick" role="button" aria-label="Play / pause"></div><i class="hx-vpause" aria-hidden="true"></i></section>' : '')).join('');
   // 스냅 — 글이 있는 칸·영상 칸의 머무름 앞쪽에만. 글 없는 칸(회전·훑기)은 스크롤하는 만큼 흘러간다.
   // 첫 칸(도착)은 위에서 다가올 때만 반쪽 들머리처럼 조금 굴려도 끝까지 넘어간다
@@ -980,7 +948,7 @@ model3d(sec, ch) {
         <div class="m3-year" aria-hidden="true">${yearReel(ch)}</div>
         <header class="m3-title">
           <h2><span class="ch-brand">${esc(ch.brand)}</span> ${esc(ch.model)}</h2>
-          <p class="ch-meta"><span>${ch.year}</span><span>${esc(ch.maker)}</span><span class="cat">${esc(ch.category)}</span></p>
+          <p class="ch-meta"><span>${ch.year}</span><span>${esc(ch.maker)}</span><span class="cat">${esc(tx('timeline-ui', `cat.${ch.category}`, ch.category))}</span></p>
         </header>
         ${imgs}
         ${steps}
@@ -991,15 +959,7 @@ model3d(sec, ch) {
       ${snaps}
     </div>`;
   sec._m3 = { shots, W, B, solo: !!M.soloImages };   // soloImages: 사진이 있는 칸에서는 모델을 치우고 사진과 글만 남긴다
-  sec.querySelectorAll('.m3-video').forEach((pn) => {
-    $('.hx-vclick', pn).addEventListener('click', () => {
-      const v = pn._v;
-      if (!v || !v.fr) return;
-      v.paused = !v.paused;
-      v.fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: v.paused ? 'pauseVideo' : 'playVideo', args: [] }), '*');
-      pn.classList.toggle('is-paused', v.paused);
-    });
-  });
+  sec.querySelectorAll('.m3-video').forEach((pn) => $('.hx-vclick', pn).addEventListener('click', () => videoToggle(pn)));
   m3Prepare(sec, { ...M, dir: a.dir.replace(/\/$/, '') });
 },
 
@@ -1212,9 +1172,32 @@ const railBox = () => {
 new ResizeObserver(railBox).observe(railList);
 railBox();
 addEventListener('resize', railBox);
+
+/* 모바일 — 그림 위·글 아래로 쌓인 칸. 글은 늘 그림 바로 밑 같은 자리에서 시작한다.
+   넘치면 먼저 본문을 한 단계 작게(data-dense), 그래도 넘칠 때만 그림 몫(--phf, 기본 44%)을 줄인다(최소 22%) */
+const MOB = matchMedia('(max-width: 900px)');
+function fitMobile() {
+  document.querySelectorAll('.hx-photohalf, .hx-panel.hx-sheet, .hx-panel.hx-sheets, .hx-panel.hx-pair, .hx-panel.hx-cutout, .hx-panel.hx-riseimg').forEach((p) => {
+    p.style.removeProperty('--phf');
+    delete p.dataset.dense;
+    if (!MOB.matches) return;
+    const tx = p.querySelector('.hx-text');
+    if (!tx) return;
+    const cs = getComputedStyle(p);
+    const C = p.clientHeight - parseFloat(cs.paddingTop) - Math.max(52, parseFloat(cs.paddingBottom));   // 그림·글이 나눠 쓰는 높이(아래 연도 자리 제외)
+    const room = () => Math.floor((1 - (tx.scrollHeight + 40) / C) * 100);                                // 40: 그림과 글 사이 틈
+    if (room() < 44) p.dataset.dense = '';
+    const phf = Math.max(22, Math.min(44, room()));
+    if (phf < 44) p.style.setProperty('--phf', `${phf}%`);
+  });
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(fitMobile);
+MOB.addEventListener('change', fitMobile);
+addEventListener('resize', fitMobile);
 // 펼침 확대 — 커서(키보드 포커스)에 가까운 항목일수록 크게, 이웃도 거리에 따라 함께 커진다.
 // 크기는 transform만 바꾸고, 커진 만큼 위아래 항목을 밀어내 겹치지 않게 한다(레이아웃은 그대로라 기준 위치가 흔들리지 않는다)
-const FE_A = 1.6, FE_SIG = 1.5;
+const FE_SIG = 1.5;
+const feA = () => (innerWidth <= 1100 ? 0.9 : 1.6);   // 확대 정도 — 좁은 화면에서는 커진 이름이 화면 밖으로 넘지 않게 덜
 const railBtns = railItems.map(li => li.firstElementChild);
 const fisheye = (my) => {
   if (my == null) { railBtns.forEach(b => { b.style.removeProperty('--s'); b.style.removeProperty('--dy'); b.style.removeProperty('--o'); b.classList.remove('is-near'); }); return; }
@@ -1222,6 +1205,7 @@ const fisheye = (my) => {
   const base = railItems.map(li => ({ c: top + li.offsetTop + li.offsetHeight / 2, h: li.offsetHeight }));
   const n = base.length; if (!n) return;
   const unit = n > 1 ? (base[n - 1].c - base[0].c) / (n - 1) : 20;
+  const FE_A = feA();
   const sc = base.map(b => 1 + FE_A * Math.exp(-(((b.c - my) / unit) ** 2) / (2 * FE_SIG * FE_SIG)));
   const nc = [base[0].c];
   for (let k = 1; k < n; k++) {
@@ -1254,7 +1238,8 @@ const railZone = () => {
   return { l, t: r.top, b: r.bottom };
 };
 addEventListener('pointermove', (e) => {
-  if (e.pointerType === 'touch' || !document.body.classList.contains('past-intro')) { railOpen(false); return; }
+  if (e.pointerType === 'touch') return;   // 터치는 아래(좁은 화면 레일)에서 따로 다룬다
+  if (!document.body.classList.contains('past-intro')) { railOpen(false); return; }
   const z = railZone();
   const inside = e.clientX >= z.l && e.clientY >= z.t && e.clientY <= z.b;
   railOpen(inside);
@@ -1270,6 +1255,39 @@ railEl.addEventListener('focusin', (e) => {
 });
 railEl.addEventListener('focusout', () => setTimeout(() => { if (!railEl.querySelector(':focus-visible')) railOpen(false); }, 0));
 const nowYear = $('#nowyear');
+
+/* 좁은 화면(≤1100px) — 데스크톱과 같은 레일을 왼쪽 아래 연도 버튼으로 연다.
+   열린 레일 위에서 손가락을 위아래로 훑으면 커서처럼 가까운 항목이 커지고, 떼면 그 챕터로 간다. 짧게 누르면 그 항목으로, 바깥을 누르면 닫힌다 */
+const NARROW = matchMedia('(max-width: 1100px)');
+const railCenter = (li) => railList.getBoundingClientRect().top + li.offsetTop + li.offsetHeight / 2;
+const openNarrowRail = (on) => {
+  railOpen(on);
+  nowYear.setAttribute('aria-expanded', String(on));
+  if (on) { const cur = railItems.find((li) => li.classList.contains('is-on')) || railItems[0]; fisheye(railCenter(cur)); }
+};
+nowYear.addEventListener('click', () => openNarrowRail(!railIsOpen));
+let scrub = null;
+railEl.addEventListener('touchstart', (e) => { if (NARROW.matches && railIsOpen) scrub = { y: e.touches[0].clientY, moved: false }; }, { passive: true });
+railEl.addEventListener('touchmove', (e) => {
+  if (!scrub) return;
+  const y = e.touches[0].clientY;
+  if (Math.abs(y - scrub.y) > 6) scrub.moved = true;
+  if (scrub.moved) { e.preventDefault(); fisheye(y); }
+}, { passive: false });
+railEl.addEventListener('touchend', (e) => {
+  if (!scrub) return;
+  const moved = scrub.moved; scrub = null;
+  if (!moved) return;                                   // 짧게 누른 것은 click 이 처리한다
+  e.preventDefault();
+  const b = railEl.querySelector('button.is-near');
+  openNarrowRail(false);
+  if (b) goChapter(document.getElementById(b.dataset.target));
+});
+railList.addEventListener('click', () => { if (NARROW.matches) openNarrowRail(false); });
+document.addEventListener('pointerdown', (e) => {
+  if (NARROW.matches && railIsOpen && !e.target.closest('#rail, #nowyear')) openNarrowRail(false);
+});
+NARROW.addEventListener('change', () => openNarrowRail(false));
 
 const live = new Set();
 const io = new IntersectionObserver(
@@ -1292,23 +1310,23 @@ const m3IO = new IntersectionObserver(
 document.querySelectorAll('.chapter--model3d').forEach((el) => m3IO.observe(el));
 const m3Vids = [...document.querySelectorAll('.m3-video')];
 
-/* 화면에 들어오면 음소거 자동재생으로 붙이고, 나가면 떼어내 자원을 돌려준다 */
-const ytSrc = (id, muted) =>
-  `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${muted ? 1 : 0}&loop=1&playlist=${id}`
-  + `&controls=${muted ? 0 : 1}&modestbranding=1&rel=0&playsinline=1`;
+/* 사이트에 넣은 짧은 클립(시작 지점은 자를 때 반영) — 음소거 반복 재생으로 붙이고, 나가면 떼어내 자원을 돌려준다 */
+function makeMedia(tag, src) {
+  const m = document.createElement(tag);
+  Object.assign(m, { src, muted: true, loop: true, autoplay: true, playsInline: true, preload: 'auto' });
+  m.setAttribute('playsinline', '');
+  m.play().catch(() => {});
+  return m;
+}
+function dropMedia(m) { m.pause(); m.removeAttribute('src'); m.load(); m.remove(); }
 
 function mountVideo(layer, want) {
   const host = layer.querySelector('.hero-video');
   if (!host) return;
-  const has = !!host.querySelector('iframe');
+  const has = !!host.querySelector('video');
   if (want && !has) {
-    const id = layer.dataset.yt;
-    const f = document.createElement('iframe');
-    f.src = ytSrc(id, true);
+    const f = makeMedia('video', layer.dataset.src);
     f.title = layer.dataset.cap || 'video';
-    f.allow = 'autoplay; encrypted-media; picture-in-picture';
-    f.setAttribute('frameborder', '0');
-    f.setAttribute('allowfullscreen', '');
     host.appendChild(f);
 
     // 소리는 사용자가 켠다 — 브라우저는 음소거 상태에서만 자동재생을 허용한다
@@ -1318,65 +1336,57 @@ function mountVideo(layer, want) {
     b.textContent = 'Sound on';
     b.addEventListener('click', () => {
       const on = b.classList.toggle('is-on');
-      f.src = ytSrc(id, !on);
+      f.muted = !on;
       b.textContent = on ? 'Sound off' : 'Sound on';
     });
     host.parentElement.appendChild(b);
   } else if (!want && has) {
-    host.replaceChildren();
+    dropMedia(host.querySelector('video'));
     const b = host.parentElement.querySelector('.hero-sound');
     if (b) b.remove();
   }
 }
 
 /* ---------- 전면 영상 패널 ----------
-   YouTube 자체 UI 는 쓰지 않는다 — controls=0 에 iframe 을 화면보다 크게 깔아 제목줄·로고를 잘라 내고,
-   클릭은 위에 덮은 투명 레이어가 받아 재생/일시정지로 바꾼다. 소리는 0 에서 천천히 올라 최대치 60% 에서 멈춘다. */
-const VIDEO_VOL_MAX = 60;
+   UI 없이 화면을 덮고, 클릭은 위에 덮은 투명 레이어가 받아 재생/일시정지로 바꾼다.
+   소리는 0 에서 천천히 올라 최대치 60% 에서 멈춘다. */
+const VIDEO_VOL_MAX = 0.6;
 let userGesture = false;
 ['pointerdown', 'keydown', 'touchstart'].forEach((ev) =>
   addEventListener(ev, () => { userGesture = true; }, { capture: true, passive: true }));
 
 function videoCtl(pn, inT, leave) {
-  const v = pn._v || (pn._v = { fr: null, ready: false, paused: false, t0: 0, vol: -1, unmuted: false, last: 0 });
+  const v = pn._v || (pn._v = { el: null, paused: false, t0: 0 });
   const want = inT > 0.04 && leave < 0.5;
   const now = performance.now();
-  if (want && !v.fr) {
-    const id = pn.dataset.yt;
-    const fr = document.createElement('iframe');
-    const st = +(pn.dataset.start || 0);                                  // 시작 지점(초) — 자막은 끈다
-    fr.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&autoplay=1&mute=1&controls=0&disablekb=1&fs=0&cc_load_policy=0${st ? `&start=${st}` : ''}`
-      + `&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1&loop=1&playlist=${id}&origin=${encodeURIComponent(location.origin)}`;
-    fr.allow = 'autoplay; encrypted-media';
-    fr.tabIndex = -1;
-    fr.setAttribute('aria-hidden', 'true');
-    fr.setAttribute('frameborder', '0');
-    fr.addEventListener('load', () => {
-      v.ready = true;
-      fr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
-    });
-    pn.querySelector('.hx-vwrap').appendChild(fr);
-    Object.assign(v, { fr, ready: false, paused: false, t0: now, vol: -1, unmuted: false, last: 0 });
+  if (want && !v.el) {
+    const el = makeMedia(pn.classList.contains('hx-aud') ? 'audio' : 'video', pn.dataset.src);
+    el.volume = 0;
+    el.tabIndex = -1;
+    el.setAttribute('aria-hidden', 'true');
+    pn.querySelector('.hx-vwrap').appendChild(el);
+    Object.assign(v, { el, paused: false, t0: now });
     pn.classList.remove('is-paused');
-  } else if (!want && v.fr) {
-    v.fr.remove();
-    v.fr = null;
+  } else if (!want && v.el) {
+    dropMedia(v.el);
+    v.el = null;
   }
-  if (!v.fr || !v.ready) return;
+  if (!v.el) return;
 
-  const send = (f, args = []) => v.fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args }), '*');
-  if (!v.ccT || now - v.ccT > 1500) {      // 재생하는 동안 1.5초마다 자막을 다시 내린다 — 계정 설정으로 자막이 켜져도 곧 꺼진다
-    v.ccT = now;
-    send('unloadModule', ['captions']); send('unloadModule', ['cc']); send('setOption', ['captions', 'track', {}]);
-  }
   const ramp = clamp((now - v.t0 - 500) / 3200);                          // 시작 후 0.5초 뒤부터 3초 남짓 걸려 올라간다
-  const target = Math.round(VIDEO_VOL_MAX * ramp * ramp * (3 - 2 * ramp) * (1 - clamp(leave * 2)));
+  const target = VIDEO_VOL_MAX * ramp * ramp * (3 - 2 * ramp) * (1 - clamp(leave * 2));
   const canSound = userGesture || (navigator.userActivation && navigator.userActivation.hasBeenActive);
-  if (canSound && target > 0 && (target !== v.vol || now - v.last > 600)) {
-    send('setVolume', [target]);                                            // 소리를 켜기 전에 먼저 낮은 값으로 맞춘다
-    if (!v.unmuted || now - v.last > 600) { send('unMute'); v.unmuted = true; }
-    v.vol = target; v.last = now;
+  if (canSound) {
+    v.el.volume = target;                                                   // 소리를 켜기 전에 먼저 낮은 값으로 맞춘다
+    if (target > 0) v.el.muted = false;
   }
+}
+function videoToggle(pn) {
+  const v = pn._v;
+  if (!v || !v.el) return;
+  v.paused = !v.paused;
+  if (v.paused) v.el.pause(); else v.el.play().catch(() => {});
+  pn.classList.toggle('is-paused', v.paused);
 }
 
 /* 가로 무대 구동 — s 는 핀이 화면에 닿은 뒤 스크롤한 거리 */
@@ -1917,7 +1927,7 @@ L.style.opacity = next <= 0 ? '0' : '1';
   }
 
   // 3D 챕터의 영상 — 챕터를 건너뛰어 벗어나면(레일 클릭 등) 소리가 남지 않게 떼어 낸다
-  for (const pn of m3Vids) if (pn._v && pn._v.fr && !live.has(pn.closest('.chapter'))) videoCtl(pn, 0, 1);
+  for (const pn of m3Vids) if (pn._v && pn._v.el && !live.has(pn.closest('.chapter'))) videoCtl(pn, 0, 1);
 
   if (activeChapter) {
     const i = chapters.indexOf(activeChapter);
