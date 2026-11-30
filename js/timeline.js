@@ -5,10 +5,10 @@
    - 스크롤 연출은 rAF 한 개 + IntersectionObserver로만 돌린다
    ========================================================= */
 
-import { makeSil, shapeOf } from './silhouettes.js?v=202612010249';
-import { cutout } from './media.js?v=202612010249';
-import { lang, t as tx, applyStatic } from './i18n.js?v=202612010249';
-import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612010249';
+import { makeSil, shapeOf } from './silhouettes.js?v=202612010254';
+import { cutout } from './media.js?v=202612010254';
+import { lang, t as tx, applyStatic } from './i18n.js?v=202612010254';
+import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612010254';
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -279,7 +279,7 @@ Promise.race([
 applyStatic('timeline-ui');
 if (new URLSearchParams(location.search).has('notes')) document.body.classList.add('show-notes');
 
-const data = await fetch(`data/timeline.${lang}.json?v=202612010249`).then((r) => r.json());
+const data = await fetch(`data/timeline.${lang}.json?v=202612010254`).then((r) => r.json());
 
 /* 작업 범위 — 지금은 이 챕터까지만 그린다. null 이면 전부 */
 const BUILD_UNTIL = 'strandberg-boden';

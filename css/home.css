@@ -108,15 +108,19 @@ body.is-booting .hero h1 { opacity: 0; filter: blur(6px); translate: 0 10px; }
 .cue { transition: opacity .8s var(--ease) .2s; }
 body.is-booting .cue { opacity: 0; }
 .cue {
-  position: absolute; left: 50%; bottom: 26px; translate: -50% 0; margin: 0; z-index: 3;
-  font: 600 11px/1 var(--f-title); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3);
+  position: absolute; left: 50%; bottom: 22px; translate: -50% 0; margin: 0; z-index: 3;
+  font: 400 10px/1 var(--f-title); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3);
   opacity: var(--cop, 1);
+  animation: cue-hop 3.2s infinite;
 }
-.cue::after {
-  content: ""; display: block; width: 1px; height: 28px; margin: 10px auto 0; background: currentColor;
-  transform-origin: top; animation: cue 2.4s var(--ease) infinite;
+/* Timeline 과 같은 움직임 — 3.2초마다 두 번 통통, 나머지 시간은 가만히 */
+@keyframes cue-hop {
+  0%, 30%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(.33, 0, .67, 0); }
+  0% { animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+  9% { transform: translateY(-9px); animation-timing-function: cubic-bezier(.33, 0, .67, 0); }
+  18% { transform: translateY(0); animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+  24% { transform: translateY(-4px); animation-timing-function: cubic-bezier(.33, 0, .67, 0); }
 }
-@keyframes cue { 0% { transform: scaleY(0); } 45% { transform: scaleY(1); transform-origin: top; } 46% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 
 /* ---------- 세 섹션 — 전체 화면 사진이 한 장씩 겹쳐 올라온다 ---------- */
 .panels { position: relative; }
@@ -164,7 +168,7 @@ body.is-booting .cue { opacity: 0; }
 /* ---------- 움직임 줄이기 — 다가오는 장면과 넘기기 없이 바뀐다 ---------- */
 @media (prefers-reduced-motion: reduce) {
   .hero h1, .cue { transition: none !important; }
-  .cue::after { animation: none; transform: none; }
+  .cue { animation: none; }
 }
 
 /* 언어 — 버튼은 Timeline과 같게. 한글·가나는 라틴 글꼴 뒤의 글꼴로 (명조는 js/i18n.js가 그 언어일 때만 받는다: 한국어 마루 부리, 일본어 Shippori Mincho) */
