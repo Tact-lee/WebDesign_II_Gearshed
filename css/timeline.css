@@ -216,8 +216,8 @@ body.past-intro .scroll-cue { opacity: 0; }
   position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: 22px;
   font-family: var(--f-title); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3);
 }
-/* 3.2초마다 두 번 통통 — 올라갈 때 감속, 떨어질 때 가속. 나머지 시간은 가만히 */
-.scroll-cue span { display: block; animation: cue-hop 3.2s infinite; }
+/* 3.2초 간격으로 두 번 통통(세 차례) — 올라갈 때 감속, 떨어질 때 가속. 나머지 시간은 가만히 */
+.scroll-cue span { display: block; animation: cue-hop 3.2s 3; }   /* 세 번만 — 계속 반복되는 움직임은 거슬린다 */
 @keyframes cue-hop {
   0%, 30%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(.33, 0, .67, 0); }
   0% { animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
@@ -667,7 +667,7 @@ body.is-loading #tl { opacity: 0; }
 .hx-media img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
 .hx-cutout img { height: 88svh; width: auto; filter: drop-shadow(0 2.4svh 3svh rgba(21, 19, 15, .28)); }
 figure.hx-sheet img, figure.hx-sheets img { box-shadow: 0 2svh 4svh rgba(21, 19, 15, .3), 0 0 0 1px rgba(21, 19, 15, .08); background: #fff; }
-figure.hx-sheet img { height: min(84svh, 40vw); width: auto; transform: rotate(-1.6deg); }
+figure.hx-sheet img { height: min(84svh, 40vw); width: auto; }   /* 기울이지 않는다 */
 figure.hx-sheets { gap: 0; }
 figure.hx-sheets img { width: min(22vw, 48svh); height: auto; }
 figure.hx-sheets img:first-child { transform: translate(calc(1vw - var(--g1, 0) * 4vw), calc(1svh + var(--g1, 0) * 125svh)) rotate(calc(-3.5deg - var(--g1, 0) * 16deg)); }
@@ -2033,7 +2033,6 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
  #ch-roland-re-201 .ch-head.has-entry--half ~ .hero-wrap .hero-step .block { width:clamp(425px,27vw,580px);max-width:none; }
  #ch-roland-re-201 .hx-panel.hx-photohalf .hx-text { width:clamp(425px,25vw,560px);max-width:none;padding:0;box-sizing:border-box;justify-self:center;margin:0; }
  #ch-roland-re-201 .hx-panel.hx-photohalf .block { width:100%;max-width:none; }
- #ch-roland-re-201 figure.hx-sheet img { transform:none; }
  #ch-roland-re-201 .hx-fullphoto .hx-dim { background:linear-gradient(90deg,rgba(11,10,9,.84) 0,rgba(11,10,9,.66) 30%,rgba(11,10,9,0) 52%); }
  #ch-roland-re-201 .hx-panel.hx-fullphoto .hx-text { position:absolute;bottom:12svh;top:auto;left:var(--gutter);right:auto;margin:0;width:clamp(425px,28vw,580px);max-width:none; }
 }
@@ -2080,7 +2079,6 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
  #ch-proco-rat .ch-head.has-entry--half ~ .hero-wrap .hero-step .block { width:clamp(425px,27vw,580px);max-width:none; }
  #ch-proco-rat .hx-panel.hx-photohalf .hx-text { width:clamp(425px,25vw,560px);max-width:none;padding:0;box-sizing:border-box;justify-self:center;margin:0; }
  #ch-proco-rat .hx-panel.hx-photohalf .block { width:100%;max-width:none; }
- #ch-proco-rat figure.hx-sheet img { transform:none; }
 }
 @media(max-width:900px) { :root[lang] #ch-proco-rat .block p { font-size:18px; } }
 
@@ -2097,7 +2095,6 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
  #ch-ibanez-ts808 .ch-head.has-entry--half ~ .hero-wrap .hero-step .block { width:clamp(425px,27vw,580px);max-width:none; }
  #ch-ibanez-ts808 .hx-panel.hx-photohalf .hx-text { width:clamp(425px,25vw,560px);max-width:none;padding:0;box-sizing:border-box;justify-self:center;margin:0; }
  #ch-ibanez-ts808 .hx-panel.hx-photohalf .block { width:100%;max-width:none; }
- #ch-ibanez-ts808 figure.hx-sheet img { transform:none; }
 }
 @media(max-width:900px) { :root[lang] #ch-ibanez-ts808 .block p { font-size:18px; } }
 
@@ -2143,7 +2140,6 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
  #ch-prs-custom-24 .ch-head.has-entry--half ~ .hero-wrap .hero-step .block { width:clamp(425px,27vw,580px);max-width:none; }
  #ch-prs-custom-24 .hx-panel.hx-photohalf .hx-text { width:clamp(425px,25vw,560px);max-width:none;padding:0;box-sizing:border-box;justify-self:center;margin:0; }
  #ch-prs-custom-24 .hx-panel.hx-photohalf .block { width:100%;max-width:none; }
- #ch-prs-custom-24 figure.hx-sheet img { transform:none; }
 }
 @media(max-width:900px) { :root[lang] #ch-prs-custom-24 .block p { font-size:18px; } }
 
@@ -2200,7 +2196,6 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
  #ch-kemper-profiler .ch-head.has-entry--half ~ .hero-wrap .hero-step .block { width:clamp(425px,27vw,580px);max-width:none; }
  #ch-kemper-profiler .hx-panel.hx-photohalf .hx-text { width:clamp(425px,25vw,560px);max-width:none;padding:0;box-sizing:border-box;justify-self:center;margin:0; }
  #ch-kemper-profiler .hx-panel.hx-photohalf .block { width:100%;max-width:none; }
- #ch-kemper-profiler figure.hx-sheet img { transform:none; }
  #ch-kemper-profiler .hx-fullphoto .hx-dim { background:linear-gradient(90deg,rgba(11,10,9,.86) 0,rgba(11,10,9,.7) 30%,rgba(11,10,9,0) 52%); }
  #ch-kemper-profiler .hx-panel.hx-fullphoto .hx-text { position:absolute;bottom:12svh;top:auto;left:var(--gutter);right:auto;margin:0;width:clamp(425px,28vw,580px);max-width:none; }
 }
@@ -2389,3 +2384,12 @@ body.past-intro #nowyear { pointer-events: auto; }
   :root[lang="ko"] .chapter .hx-spread .block p, :root[lang="ja"] .chapter .hx-spread .block p { font-size: 14.5px !important; line-height: 1.62 !important; }
   .hx-panel.hx-sheets { grid-template-rows: var(--phf, 38%) minmax(0, 1fr); }
 }
+
+/* 첫 구도 멈춤 구간 — 무대가 있는 챕터의 첫 글은 hold 화면 동안 화면 가운데에 머문다(js stageFrame 이 그동안 전환을 미룬다) */
+.has-stage .hero-step { min-height: calc(100svh + var(--hold, 0) * 100svh); align-items: start; }
+.hero-hold { position: sticky; top: 0; height: 100svh; width: 100%; display: grid; align-items: center; justify-items: inherit; }
+
+/* 프리로더 중에는 손가락 스크롤도 막는다(iOS Safari는 overflow: hidden 만으로는 새기도 한다) */
+body.booting { touch-action: none; overscroll-behavior: none; }
+/* 오른쪽 문서 한 장 + 왼쪽 글 — 글을 화면 왼쪽 끝이 아니라 왼쪽 칸 가운데에 둔다(문서와의 사이가 크게 비지 않게) */
+@media (min-width: 901px) { .hx-panel.hx-sheet.side-r .hx-text { justify-self: center; } }

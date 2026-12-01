@@ -573,8 +573,12 @@ export function m3Draw(el, s) {
   st.lastT = s.now;
   if (dt < 100) {
     if (dt > 24) { st.slow++; st.fast = 0; } else if (dt < 17.5) { st.fast++; st.slow = 0; }
-    if (st.slow > 40 && st.dpr > 1) { st.dpr = Math.max(1, st.dpr - 0.25); st.slow = 0; }
+    // 1초 넘게 계속 끊기면 가장 무거운 후처리(AO·빛 번짐)부터 잠시 끄고, 그래도 느리면 해상도를 낮춘다.
+    // 다시 부드러워지면 해상도를 먼저 되돌리고, 몇 초 뒤 후처리도 다시 켠다(켰다가 또 끊기면 다음엔 더 오래 기다린다)
+    if (st.slow > 60 && st.composer && !st.noPost) { st.noPost = true; st.slow = 0; st.postWait = (st.postWait || 120) * 2; }
+    else if (st.slow > 60 && st.dpr > 1) { st.dpr = Math.max(1, st.dpr - 0.25); st.slow = 0; }
     if (st.fast > 240 && st.dpr < maxDpr) { st.dpr = Math.min(maxDpr, st.dpr + 0.25); st.fast = 0; }
+    else if (st.noPost && st.dpr >= maxDpr && st.fast > Math.min(st.postWait, 1920)) { st.noPost = false; st.fast = 0; }
   }
   if (R.getPixelRatio() !== st.dpr) R.setPixelRatio(st.dpr);
   const size = R.getSize(new T.Vector2());
@@ -649,8 +653,6 @@ export function m3Draw(el, s) {
       Object.assign(st.composer, { _w: w, _h: h, _pr: pr });
     }
     st.composer.render();
-    // 해상도를 1까지 낮춰도 느리면 후처리를 끈다 — 카메라 움직임이 먼저다
-    if (st.dpr <= 1 && st.slow > 30) st.noPost = true;
   } else R.render(st.scene, st.cam);
   return P;
 }

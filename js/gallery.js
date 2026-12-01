@@ -6,7 +6,7 @@
 
 const IMG = 'assets/gallery/';
 const TL = 'timeline.html';
-import { lang, applyStatic, t as tx } from './i18n.js?v=202612010301';
+import { lang, applyStatic, t as tx } from './i18n.js?v=202612020254';
 applyStatic('gallery');
 const ui = (s, vars) => tx('gallery', s, s, vars);
 const AR = 'artists.html';
@@ -113,6 +113,18 @@ function groupBy(list, key) {
 }
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let motionPaused = false;
+// 저절로 계속 움직이는 화면의 멈춤 버튼(WCAG 2.2.2) — 라벨이 Pause/Play 로 바뀌므로 aria-pressed 는 쓰지 않는다
+const motionBtn = (onToggle) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'motion-btn'; b.textContent = 'Pause';
+  b.addEventListener('click', () => { const p = b.textContent === 'Pause'; b.textContent = p ? 'Play' : 'Pause'; onToggle(p); });
+  return b;
+};
+if (!reduce) {   // 아래 줄 오른쪽 — 출처 링크와 한 묶음
+  const sl = document.querySelector('.src-link'), w = document.createElement('span');
+  w.className = 'foot-r'; sl.replaceWith(w); w.append(motionBtn((p) => { motionPaused = p; }), sl);
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mod = (a, n) => ((a % n) + n) % n;
@@ -366,7 +378,7 @@ let last = performance.now();
 function frame(now = performance.now(), snap = false) {
   const dt = Math.min(250, Math.max(0, now - last)) / 1000; last = now; // 프레임이 드물어도(느린 기기·숨은 탭) 제시간에 도착
   const k = (rate) => (snap || reduce ? 1 : 1 - Math.exp(-rate * dt));
-  if (mode === 'flow' && !openId && !reduce && !booting) flowT += FLOW.speed * (1 - hover) * dt;
+  if (mode === 'flow' && !openId && !reduce && !booting && !motionPaused) flowT += FLOW.speed * (1 - hover) * dt;
   flowC += (flowT - flowC) * k(6);
   scrollC += (scrollT - scrollC) * k(7);
   sway.x += (sway.tx - sway.x) * k(2.5);
@@ -532,7 +544,10 @@ layoutFlow();
 /* 프리로더 — 흐름 자리에 회색 박스가 먼저 깔리고, 사진이 실제로 받아지는 대로 그 자리에서 하나씩 맺힌다.
    다 받으면(또는 BOOT_MAX 뒤) 제목이 뜨고, 사진의 60%는 차례로 다시 박스가 되며 흐름이 시작된다 */
 const BOOT_MAX = 4500;
+// 프리로더 전체는 브라우저 탭마다 처음 한 번만 — 이번 방문에서 이미 봤으면 짧은 축약판(저장소를 못 쓰면 매번 전체)
+const plSeen = (k) => { try { if (sessionStorage.getItem(k)) return true; sessionStorage.setItem(k, '1'); } catch {} return false; };
 let booting = !reduce && !document.hidden;
+const quickBoot = booting && plSeen('gs-pl-gallery');   // 축약판 — 사진이 거의 한꺼번에 맺히고 곧바로 흐름이 시작된다
 const settle = (t) => {
   const real = Math.random() >= FLOW.ghost;
   if (real) lastReal[t.m.id] = 0;
@@ -553,13 +568,13 @@ if (booting) {
   };
   tiles.forEach((t) => setGhost(t, true));
   // 받은 사진은 줄을 세워 하나씩(최소 PACE 간격) 맺는다 — 빨리 받아져도 한꺼번에 뜨지 않게, 느리면 받는 속도대로
-  const PACE = 22, queue = [];
+  const PACE = quickBoot ? 3 : 22, queue = [];
   const tick = setInterval(() => {
     const t = queue.shift();
     if (!t || !booting) { if (!booting) clearInterval(tick); return; }
     loaded++;
     setGhost(t, false); setGhost(twin(t), false);
-    if (loaded === total) { clearInterval(tick); setTimeout(finish, 700); }
+    if (loaded === total) { clearInterval(tick); setTimeout(finish, quickBoot ? 150 : 700); }
   }, PACE);
   for (const t of [...tiles.filter((x) => x.primary)].sort(() => Math.random() - 0.5)) {
     const im = t.el.firstChild;
@@ -567,7 +582,7 @@ if (booting) {
     if (im.complete) ready();
     else { im.addEventListener('load', ready, { once: true }); im.addEventListener('error', ready, { once: true }); }
   }
-  setTimeout(finish, BOOT_MAX);
+  setTimeout(finish, quickBoot ? 1000 : BOOT_MAX);
 } else {
   document.body.classList.remove('is-boot'); // 프리로더를 건너뛰는 경우(움직임 줄이기·숨은 탭)
   tiles.forEach((t) => setGhost(t, !settle(t)));

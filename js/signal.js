@@ -4,7 +4,7 @@
 // Guitar and amp are optional too: with no amp the pedals (or the bare guitar) go straight out; with no guitar it is silent.
 
 import { GUITARS, PEDALS, AMPS, buildChain, buildMaster, loadDI } from './signal-audio.js';
-import { applyStatic, t as tx } from './i18n.js?v=202612010301';
+import { applyStatic, t as tx } from './i18n.js?v=202612020254';
 
 applyStatic('signal');
 const ui = (s, vars) => tx('signal', s, s, vars);

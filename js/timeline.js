@@ -5,10 +5,10 @@
    - 스크롤 연출은 rAF 한 개 + IntersectionObserver로만 돌린다
    ========================================================= */
 
-import { makeSil, shapeOf } from './silhouettes.js?v=202612010301';
-import { cutout } from './media.js?v=202612010301';
-import { lang, t as tx, applyStatic } from './i18n.js?v=202612010301';
-import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612010301';
+import { makeSil, shapeOf } from './silhouettes.js?v=202612020254';
+import { cutout } from './media.js?v=202612020254';
+import { lang, t as tx, applyStatic } from './i18n.js?v=202612020254';
+import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612020254';
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -244,7 +244,15 @@ BOOT.follow.forEach(([sel, cls, delay]) => {
   el.style.setProperty('--fi', `${delay}ms`);
 });
 
+// 시작 연출 전체는 브라우저 탭마다 처음 한 번만 — 이번 방문에서 이미 봤으면 같은 연출을 빠르게(저장소를 못 쓰면 매번 전체)
+const plSeen = (k) => { try { if (sessionStorage.getItem(k)) return true; sessionStorage.setItem(k, '1'); } catch {} return false; };
 function runBoot() {
+  const quick = !REDUCED && plSeen('gs-pl-timeline');
+  if (quick) {   // 축약판 — 연도는 훑기만 하고 바로 제목으로
+    Object.assign(BOOT, { lead: 60, cStart: 10, cFast: 2, cSlow: 50, hold: 30, morphMs: 380, morphLag: 30, tailAt: 110, tailGap: 45, tailMs: 320 });
+    BOOT.follow = BOOT.follow.map(([sel, cls, d]) => [sel, cls, Math.round(d * 0.35)]);
+    BOOT.follow.forEach(([sel, , d]) => $(sel)?.style.setProperty('--fi', `${d}ms`));
+  }
   if (REDUCED) {
     // 연도판을 돌리지 않는다 — 칸에는 이미 글자만 들어 있다
     document.body.classList.add('boot-ready', 'boot-morph');
@@ -259,7 +267,7 @@ function runBoot() {
 
   const tail = Math.max(
     BOOT.tailAt + BOOT.tailGap * (slots.length - DIGITS - 1) + BOOT.tailMs,
-    ...BOOT.follow.map(([, , d]) => d + 1000),
+    ...BOOT.follow.map(([, , d]) => d + (quick ? 450 : 1000)),   // 뒤따르는 요소가 다 나타날 때까지(축약판은 덜 기다린다)
   );
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const morphAt = count(cell) + BOOT.hold;
@@ -279,7 +287,7 @@ Promise.race([
 applyStatic('timeline-ui');
 if (new URLSearchParams(location.search).has('notes')) document.body.classList.add('show-notes');
 
-const data = await fetch(`data/timeline.${lang}.json?v=202612010301`).then((r) => r.json());
+const data = await fetch(`data/timeline.${lang}.json?v=202612020254`).then((r) => r.json());
 
 /* 작업 범위 — 지금은 이 챕터까지만 그린다. null 이면 전부 */
 const BUILD_UNTIL = 'strandberg-boden';
@@ -579,7 +587,7 @@ if (band === 'right') {
 /* ---------- 가로 무대 ----------
    모서리 이미지 → 찢긴 종이 → 전면 사진까지는 제자리에서 일어나고,
    그다음부터는 화면이 왼쪽으로 밀리며 패널이 하나씩 들어온다. */
-const HX = { span: 1.5, dwell: 0.15, tail: 0.8, slideFrom: 0.44 };   // 칸의 앞 44% 는 머물고 나머지 56% 에서 이동 — 스냅 지점(0.36)과 사이에 여유를 둔다
+const HX = { span: 1.25, dwell: 0.15, tail: 0.8, slideFrom: 0.44, hold: 0.7 };   // hold: 첫 구도(무대+첫 글)가 그대로 머무는 스크롤(화면) — 지나치지 않게   // 칸의 앞 44% 는 머물고 나머지 56% 에서 이동 — 스냅 지점(0.36)과 사이에 여유를 둔다
 const M3 = { move: 0.62, dwell: 0.12, tail: 0.9 };   // 3D 챕터 — 다음 칸으로 옮겨 가는 스크롤(화면) · 스냅 위치 · 끝에서 어두워지는 꼬리
 /* 이징 — 가운데에서 가장 빠르고 양 끝에서 천천히 붙는 3차 곡선 */
 const easeIO = (m) => (m < 0.5 ? 4 * m * m * m : 1 - Math.pow(-2 * m + 2, 3) / 2);
@@ -596,7 +604,8 @@ function heroStage(sec, ch) {
   const N = panels.length;
   const W = panels.map((p) => p.span || 1);                  // 칸 길이 — 기본 1, 가로 갤러리처럼 오래 머무는 칸은 더 길다
   const B = W.map((_, k) => W.slice(0, k).reduce((a, b) => a + b, 0));
-  const total = N ? 2 + (B[N - 1] + W[N - 1] - 1) * HX.span + HX.tail : 1.6;   // 래퍼 높이 (화면 높이 단위). 패널이 없으면 무대만 잠깐 붙든다
+  const hold = ch.assets.hold ?? HX.hold;                              // 챕터 데이터 assets.hold 로 바꿀 수 있다
+  const total = (N ? 2 + (B[N - 1] + W[N - 1] - 1) * HX.span + HX.tail : 1.6) + hold;   // 래퍼 높이 (화면 높이 단위). 패널이 없으면 무대만 잠깐 붙든다
 
   const media = (p) => {
     if (p.layout === 'video') {
@@ -716,19 +725,20 @@ if (p.layout === 'videofull') {
   // 스냅 — 각 패널이 제자리에 있는 구간의 가운데
   const EDGE = ['tear', 'tear-down', 'seam', 'seamx'];                   // 경계를 보여 주는 전환 — 중간에 멈춰서 볼 수 있어야 한다
   const snaps = panels.flatMap((p, k) => (p.then ? [HX.dwell, 0.36] : [HX.dwell]).map((d) =>
-    `<i class="hx-snap"${d === HX.dwell && EDGE.includes(p.enter) ? ' data-free="1"' : ''} style="top:${((1 + (B[k] + d) * HX.span + 0.5) * 100).toFixed(2)}svh"></i>`)).join('');
+    `<i class="hx-snap"${d === HX.dwell && EDGE.includes(p.enter) ? ' data-free="1"' : ''} style="top:${((1 + hold + (B[k] + d) * HX.span + 0.5) * 100).toFixed(2)}svh"></i>`)).join('');
 
   sec.classList.add('has-stage', 'has-hx');
   sec.dataset.hxn = String(N);
   sec.dataset.hxw = W.join(',');
+  sec.dataset.hold = String(hold);
   sec.innerHTML = head(ch) + `
-    <div class="hero-wrap" style="--hx-total:${total.toFixed(2)};--n:${N}">
+    <div class="hero-wrap" style="--hx-total:${total.toFixed(2)};--n:${N};--hold:${hold}">
       <div class="hero-pin">
         <div class="hero-layers" data-stage="1"></div>
         <div class="hx"><div class="hx-track">${panels.map(panelHTML).join('')}</div><canvas class="hx-tear" hidden></canvas></div>
         ${N && panels[N - 1].exit === 'dark' ? '<div class="hx-enddark" aria-hidden="true"></div>' : ''}
       </div>
-      <div class="hero-steps"><section class="hero-step">${blockHTML(ch.blocks[0], 0, false)}</section></div>
+      <div class="hero-steps"><section class="hero-step"><div class="hero-hold">${blockHTML(ch.blocks[0], 0, false)}</div></section></div>
       ${snaps}
     </div>`;
 
@@ -1107,14 +1117,12 @@ railList.addEventListener('keydown', (e) => {
 
 /* 들머리 연출 동안 스크롤 잠금 — 연도 릴이 돌고 기타·제목이 나오는 사이에는 그 자리에 세워 둔다.
    잠그는 자리는 그 머리글이 화면 윗변에 닿는 스크롤 위치. 잠긴 동안의 입력은 버리지 않는다: 내리면 연출을 앞당기고, 올리면 놓아 준다 */
-const LOCK_MAX = 6000;
-const LOCK_RUSH = 6;          // 화면 높이만큼 내리는 입력이 앞당기는 연출 시간(초)
+const LOCK_MAX = 3500;        // 연출(약 2초)이 어떤 이유로 멈춰도 이 뒤엔 풀린다
 let lockWant = null;          // 이번 프레임에 잠가 둘 스크롤 위치 (없으면 null)
 let lockOn = false, lockStart = 0, lockSpent = false, lockY = 0;
-let lockRush = 0;             // 다음 프레임에 앞당길 연출 시간(초)
 function unlockScroll() { lockOn = false; lockSpent = false; document.documentElement.classList.remove('scroll-lock'); }
 function lockInput(dy) {
-  if (dy > 0) { lockRush += (dy / innerHeight) * LOCK_RUSH; return; }
+  if (dy > 0) return;          // 연출 중 아래로 굴리는 입력은 무시한다 — 연도 슬롯을 끝까지 보여 준다(위로 굴리면 풀린다)
   if (dy < 0) { lockOn = false; lockSpent = true; document.documentElement.classList.remove('scroll-lock'); }
 }
 function updateLock(now) {
@@ -1410,7 +1418,9 @@ function stageFrame(el, h) {
   if (el._ss == null) el._ss = sT;
   el._ss = chase(el._ss, sT, dtS, 9);                      // 모든 전환이 이 값을 따라 움직인다
   if (Math.abs(sT - el._ss) < 0.4) el._ss = sT;
-  const s = el._ss;
+  // 멈춤 구간 — 핀이 닿은 뒤 hold 화면만큼은 첫 구도(모서리 누끼·첫 글)를 그대로 두고, 그 뒤부터 모든 전환이 시작된다
+  const holdPx = h * (+el.dataset.hold || 0);
+  const s = el._ss <= 0 ? el._ss : Math.max(0, el._ss - holdPx);
   const pin = el.querySelector('.hero-pin');
   // 옆에 대기 중인 패널은 화면 밖이라 lazy 이미지가 늦게 뜬다 — 챕터가 가까워지면 한꺼번에 받아 둔다
   if (!el._eager) { el._eager = 1; el.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; }); }
@@ -1814,12 +1824,10 @@ const inPlace = REDUCED || hr.top <= h * 0.12;
 // 앞 챕터와 연도가 같으면 연도 릴을 건너뛰고 어둠이 걷히는 데서 시작해 1.3초 안에 끝낸다. 끝까지 본 들머리는 되감지도, 다시 세우지도 않는다
 const same = hd.classList.contains('has-entry--same');
 if (hd._ts >= 3.4) hd._seen = true;
-const pace = same ? 2.6 : 1;
+const pace = (same ? 2.6 : 1) * 1.7;   // 3.4초 연출을 약 2초로
 hd._ts = hd._seen ? 3.4 : Math.min(3.4, Math.max(0, (hd._ts || 0) + (inPlace ? dtH * pace : -dtH * 2.2)));
 if (!REDUCED && hd._ts < 3.4 && hr.top <= h * 0.12 && hr.top > -h * 0.15) {
   lockWant = scrollY + hr.top;   // 연출 중 — 머리글 자리에 세워 둔다
-  hd._ts = Math.min(3.4, hd._ts + lockRush);
-  lockRush = 0;
 }
 const ts = REDUCED ? 3.4 : same ? 1.75 + hd._ts * (1.65 / 3.4) : hd._ts;
 // 반쪽 들머리(솟는 것·V846처럼 위아래로 걸친 것) — 머리글이 위로 빠지는 동안 물건은 스크롤보다 빨리 화면 위로 사라진다(머리글이 60% 올라가면 다 빠진다)
@@ -1984,11 +1992,11 @@ requestAnimationFrame(frame);
    휠 입력을 목표값에 쌓고 현재 위치가 천천히 따라가게 해서 무겁게 만든다.
    입력이 멎으면 가장 가까운 블록(없으면 챕터 머리)에 중앙을 맞춰 멈춘다. */
 const FEEL = {
-  ease: 0.1,            // 한 프레임에 목표까지 좁히는 비율 — 작을수록 무겁다
+  ease: 0.16,           // 60Hz 한 프레임에 목표까지 좁히는 비율 — 화면 주사율과 상관없이 같은 속도가 되도록 시간으로 환산해 쓴다
   wheel: 0.82,           // 휠 한 칸의 반영 배율
   maxStep: 220,          // 한 이벤트가 밀 수 있는 최대 거리 (트랙패드 플릭 억제)
-  idle: 280,             // 입력이 멎었다고 보는 시간 (ms)
-  snapReach: 0.14,       // 이 비율(뷰포트 높이) 안에 블록이 있으면 끌어당긴다
+  idle: 450,             // 입력이 멎었다고 보는 시간 (ms) — 짧으면 읽다가 잠깐 쉬어도 끌려간다
+  snapReach: 0.06,       // 이 비율(뷰포트 높이) 안에 블록이 있으면 끌어당긴다
   anchor: 0.5,           // 블록 중심을 맞출 화면 높이 비율
 };
 
@@ -2058,7 +2066,7 @@ let best = y;
 let bd = h * 0.95;
 for (const s of pts) {
   const d = Math.abs(s - y);
-  const reach = wide.has(s) ? h * 0.2 : narrow.has(s) ? h * 0.12 : h * FEEL.snapReach;
+  const reach = wide.has(s) ? h * 0.1 : narrow.has(s) ? h * 0.08 : h * FEEL.snapReach;
   if (d > reach) continue;
   const behind = (s - y) * dir < -h * 0.04;
   const score = behind ? d * 2.6 : d;
@@ -2082,14 +2090,17 @@ return clamp(best, 0, maxY());
     idleTimer = setTimeout(() => { target = snapTarget(target); }, FEEL.idle);
   }, { passive: false });
 
-  function glide() {
+  let lastT = performance.now();
+  function glide(now) {
+    const k = 1 - Math.pow(1 - FEEL.ease, Math.min(4, (now - lastT) / 16.667));   // 주사율과 상관없이 같은 빠르기
+    lastT = now;
     const y = scrollY;
     if (Math.abs(y - lastSet) > 1.5) {           // 키보드·스크롤바·앵커 이동 — 따라가지 않고 받아들인다
       cur = target = y;
     }
     if (lockOn) target = lockY;                  // 들머리 연출 중 — 머리글 자리로 붙여 세운다(굴리던 기세가 지나쳐 가지 않게)
     if (Math.abs(target - cur) > 0.1) {
-      cur += (target - cur) * FEEL.ease;
+      cur += (target - cur) * k;
       if (Math.abs(target - cur) < 0.3) cur = target;
       scrollTo({ top: cur, behavior: 'instant' });
     }

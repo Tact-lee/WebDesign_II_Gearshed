@@ -1,4 +1,4 @@
-import { lang, applyStatic } from './i18n.js?v=202612010301';
+import { lang, applyStatic } from './i18n.js?v=202612020254';
 
 applyStatic('home');
 if (lang !== 'en') {   // 제목의 읽기용 이름도 번역한 두 줄로
@@ -177,8 +177,17 @@ addEventListener('pointermove', (e) => {
 
 let releasedAt = 0;                    // 인화지에서 퍼지기 시작한 시각
 let travelled = 0;
+let motionPaused = false;
+// 저절로 계속 움직이는 화면의 멈춤 버튼(WCAG 2.2.2) — 라벨이 Pause/Play 로 바뀌므로 aria-pressed 는 쓰지 않는다
+const motionBtn = (onToggle) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'motion-btn'; b.textContent = 'Pause';
+  b.addEventListener('click', () => { const p = b.textContent === 'Pause'; b.textContent = p ? 'Play' : 'Pause'; onToggle(p); });
+  return b;
+};
+if (!REDUCED) pin.appendChild(motionBtn((p) => { motionPaused = p; }));
 let last = 0;
-const FLY = 1250;                      // 칸에서 제자리까지 — 멀리 가는 움직임이라 넉넉하게
+let FLY = 1250;                        // 칸에서 제자리까지 — 멀리 가는 움직임이라 넉넉하게(다시 온 방문은 짧게)
 const APPEAR = 320;                    // 한 장이 칸에 맺히는 시간
 function frame(now) {
   const dt = Math.min(0.05, (now - (last || now)) / 1000);
@@ -192,7 +201,7 @@ function frame(now) {
   const slot = new Map(sheetOrder.map((ni, k) => [ni, k]));
 
   if (r.bottom > 0) {
-    if (releasedAt && !REDUCED) travelled += dt * SPEED;
+    if (releasedAt && !REDUCED && !motionPaused) travelled += dt * SPEED;
     nodes.forEach((nd, ni) => {
       const k = slot.has(ni) ? slot.get(ni) : -1;
       const el = nd.el;
@@ -347,8 +356,8 @@ function headlineFrame() {
 /* ---------- 공개 범위 — Timeline(js/timeline.js)의 BUILD_UNTIL·BUILD_SKIP을 그대로 읽는다 ---------- */
 async function chapters() {
   const [src, data] = await Promise.all([
-    fetch('js/timeline.js?v=202612010301').then((r) => r.text()),
-    fetch('data/timeline.en.json?v=202612010301').then((r) => r.json()),
+    fetch('js/timeline.js?v=202612020254').then((r) => r.text()),
+    fetch('data/timeline.en.json?v=202612020254').then((r) => r.json()),
   ]);
   const until = (src.match(/const BUILD_UNTIL = '([^']+)'/) || [])[1];
   const skip = ((src.match(/const BUILD_SKIP = \[([^\]]*)\]/) || [])[1] || '').match(/'([^']+)'/g)?.map((s) => s.slice(1, -1)) || [];
@@ -365,6 +374,8 @@ for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventList
 
 // 한 장이 맺히는 간격 — 자료가 늘어도(47→81장) 인화지가 다 차는 시간은 약 2초로 같게
 const STEP = Math.max(16, Math.round(2000 / ITEMS.length));
+// 프리로더 전체는 브라우저 탭마다 처음 한 번만 — 이번 방문에서 이미 봤으면 짧은 축약판(저장소를 못 쓰면 매번 전체)
+const plSeen = (k) => { try { if (sessionStorage.getItem(k)) return true; sessionStorage.setItem(k, '1'); } catch {} return false; };
 async function sheet(list) {
   const done = () => document.body.classList.add('pre-gone');
   if (REDUCED) {
@@ -375,9 +386,12 @@ async function sheet(list) {
     done();
     return;
   }
+  const quick = plSeen('gs-pl-home');     // 축약판(약 0.9초) — 인화지에 한꺼번에 맺혔다가 바로 퍼진다
+  if (quick) FLY = 700;
   document.body.classList.add('pre-sheet');
   pickSheet();
-  for (const ni of sheetOrder) {
+  if (quick) { const t = performance.now(); for (const ni of sheetOrder) nodes[ni].shownAt = t; await wait(220); }
+  else for (const ni of sheetOrder) {
     const nd = nodes[ni];
     if (!skipping && !nd.el.complete) {
       // 사진이 올 때까지 기다리되, 너무 늦으면 넘어간다 — 느린 연결에서 붙잡지 않게
@@ -386,7 +400,7 @@ async function sheet(list) {
     nd.shownAt = performance.now();
     if (!skipping) await wait(STEP);
   }
-  if (!skipping) await wait(260);
+  if (!skipping && !quick) await wait(260);
   // 퍼진다 — 사진이 제자리에 닿을 즈음 가운데 문장이 맺힌다
   document.body.classList.add('pre-release');
   releasedAt = performance.now();

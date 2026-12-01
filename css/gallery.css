@@ -258,3 +258,11 @@ body.is-boot .sorter, body.is-boot .src-link { opacity: 0; pointer-events: none;
   .is-open .lang button { padding: 12px 0; }
   html.menu-open, html.menu-open body { overflow: hidden; }
 }
+
+/* 프리로더 중에는 손가락 스크롤도 막는다(iOS Safari는 overflow: hidden 만으로는 새기도 한다) */
+body.is-boot { touch-action: none; overscroll-behavior: none; }
+
+/* 흐름 멈춤 — 아래 줄 오른쪽, 출처 링크 앞. 정렬 버튼과 같은 모양 */
+.foot-r { justify-self: end; display: flex; align-items: center; gap: 18px; }
+.foot .motion-btn { appearance: none; border: 0; background: none; color: inherit; cursor: pointer; padding: 8px 0; font: inherit; letter-spacing: inherit; text-transform: inherit; opacity: .6; transition: opacity .25s; }
+.foot .motion-btn:hover { opacity: 1; }

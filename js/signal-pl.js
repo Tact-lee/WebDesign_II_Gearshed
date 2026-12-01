@@ -5,16 +5,18 @@
 
 import { GUITARS, PEDALS, AMPS } from './signal-audio.js';
 
+// 프리로더 전체는 브라우저 탭마다 처음 한 번만 — 이번 방문에서 이미 봤으면 짧은 축약판(저장소를 못 쓰면 매번 전체)
+const plSeen = (k) => { try { if (sessionStorage.getItem(k)) return true; sessionStorage.setItem(k, '1'); } catch {} return false; };
 const pl = document.querySelector('.pl');
 if (pl) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) pl.remove();
-  else run();
+  else run(plSeen('gs-pl-signal'));
 }
 
-function run() {
+function run(quick) {   // quick: 다시 온 방문 — 케이블이 출렁이다 안착하는 것까지만, 녹음 파형으로 떠는 단계는 빼고 바탕이 걷힌다(약 1.4초)
   const $ = (s) => document.querySelector(s);
   const cv = pl.querySelector('canvas'), g2 = cv.getContext('2d');
-  const MIN = 1400, CAP = 2000, WAVE = 650, OUT = 1100;   // ms
+  const [MIN, CAP, WAVE, OUT] = quick ? [750, 900, 0, 650] : [1400, 2000, 650, 1100];   // ms
   const t0 = performance.now();
   document.body.classList.add('pl-on');
 

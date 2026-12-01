@@ -2,7 +2,7 @@
 // 첫 화면: 연주자 사진이 위에서 매달린 띠로 가로로 흐른다(휠·드래그). 사진을 누르면 그 연주자 화면(#id)으로.
 // 화면은 주소의 해시로 바뀐다: '' = 목록, '#<id>' = 연주자, '#sources' = 출처.
 
-import { applyStatic, t as tx } from './i18n.js?v=202612010301';
+import { applyStatic, t as tx } from './i18n.js?v=202612020254';
 
 const IMG = 'assets/artists/';
 applyStatic('artists');
@@ -13,19 +13,25 @@ const ui = (s, vars) => tx('artists', s, s, vars);
 const PL_FONTS = ['Anton', 'Bebas Neue', 'Rubik Mono One', 'UnifrakturMaguntia', 'Monoton', 'Bungee', 'Abril Fatface', 'Rye', 'Rock Salt',
   'Special Elite', 'Press Start 2P', 'Pacifico', 'Shrikhand', 'Bungee Shade', 'Black Ops One', 'Pirata One', 'Playfair Display', 'Righteous',
   'Instrument Serif', 'Instrument Sans'];
+// 프리로더 전체는 브라우저 탭마다 처음 한 번만 — 이번 방문에서 이미 봤으면 짧은 축약판(저장소를 못 쓰면 매번 전체)
+const plSeen = (k) => { try { if (sessionStorage.getItem(k)) return true; sessionStorage.setItem(k, '1'); } catch {} return false; };
 function preloader() {
   const pl = document.querySelector('.pl');
   if (!pl) return;
   const done = () => { document.body.classList.remove('pl-on'); pl.classList.add('is-done'); };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+  // 다시 온 방문은 같은 연출을 압축한 축약판(약 1.4초) — 사진이 몇 장 빠르게 지나가고, 막이 더 빨리 덮였다 걷힌다
+  const quick = plSeen('gs-pl-artists');
+  const T = quick ? { start: 250, need: 2, flash: 70, cover: 450, reveal: 900, done: 1400, curtain: '.45s' }
+                  : { start: 900, need: 4, flash: 85, cover: 1300, reveal: 2050, done: 2800, curtain: '' };
   const box = pl.querySelector('.pl-imgs'), word = pl.querySelector('.pl-word'), curtain = pl.querySelector('.pl-curtain');
   // 받은 사진만 번갈아 보여 준다. 표지·첫 화면 사진(합쳐 수십 MB)은 쓰지 않고 가벼운 PRE 사진 14장만 —
   // 전부 받으려다 처음에 글자만 나오고 길어지던 문제(2026-11-30). 몇 장이 오거나 0.9초가 지나면 시작한다
   const srcs = PRE.map(([f]) => IMG + f).sort(() => Math.random() - .5).slice(0, 14);
   const ready = [];
   let go;
-  const started = new Promise((r) => { go = r; setTimeout(r, 900); });
-  srcs.forEach((src) => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.onload = () => { box.append(im); ready.push(im); if (ready.length >= 4) go(); }; im.src = src; });
+  const started = new Promise((r) => { go = r; setTimeout(r, T.start); });
+  srcs.forEach((src) => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.onload = () => { box.append(im); ready.push(im); if (ready.length >= T.need) go(); }; im.src = src; });
   started.then(() => {
     let i = 0, on = null;
     const tick = () => {
@@ -34,22 +40,23 @@ function preloader() {
       i++;
     };
     tick();                                                           // 막이 걷히는 순간부터 사진이 보이게
-    const flash = setInterval(tick, 85);
+    const flash = setInterval(tick, T.flash);
+    curtain.style.transitionDuration = T.curtain;
     curtain.classList.add('is-up');                                  // 1. 검정이 위로 걷힌다
     setTimeout(() => {                                                // 2. 검정이 아래에서 올라와 덮는다
       curtain.classList.remove('is-up'); curtain.classList.add('is-below');
       void curtain.offsetWidth;
       curtain.classList.replace('is-below', 'is-rise');
-    }, 1300);
+    }, T.cover);
     setTimeout(() => {                                                // 3. 덮인 동안 무대를 치우고 다시 위로 걷어 페이지를 보인다
       clearInterval(flash);
       pl.querySelector('.pl-stage').remove();
       document.body.classList.remove('pl-on');
       curtain.style.transition = 'none'; curtain.classList.remove('is-rise');
       void curtain.offsetWidth;
-      curtain.style.transition = ''; curtain.classList.add('is-up');
-    }, 2050);
-    setTimeout(done, 2800);
+      curtain.style.transition = ''; curtain.style.transitionDuration = T.curtain; curtain.classList.add('is-up');
+    }, T.reveal);
+    setTimeout(done, T.done);
   });
 }
 
@@ -1283,6 +1290,14 @@ const STRIP = { speed: 0.09, hMin: 0.36, hMax: 0.62 }; // 속도: 화면 폭 대
 
 const view = document.getElementById('view');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let motionPaused = false;
+// 저절로 계속 움직이는 화면의 멈춤 버튼(WCAG 2.2.2) — 라벨이 Pause/Play 로 바뀌므로 aria-pressed 는 쓰지 않는다
+const motionBtn = (onToggle) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'motion-btn'; b.textContent = 'Pause';
+  b.addEventListener('click', () => { const p = b.textContent === 'Pause'; b.textContent = p ? 'Play' : 'Pause'; onToggle(p); });
+  return b;
+};
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const img = (o, cls = '', lazy = true) =>
   `<img class="${cls}" src="${IMG}${o.src}" alt="${esc(o.alt)}"${o.pos ? ` style="object-position:${o.pos}"` : ''} decoding="async"${lazy ? ' loading="lazy"' : ''} />`;
@@ -1313,6 +1328,7 @@ function renderIndex() {
       </div>
     </div>
     <p class="copy"><small>© 2026 GEARSHED</small></p>`;
+  if (!reduce) { const mb = motionBtn((p) => { motionPaused = p; }); if (motionPaused) mb.textContent = 'Play'; view.querySelector('.ix-meta a').before(mb); }
   const stopA = runStrip(view.querySelector('.strip'), view.querySelector('.strip-track'));
   const stopB = runTitleHover(view.querySelector('.ix-title'));
   stopStrip = () => { stopA(); stopB(); };
@@ -1441,7 +1457,7 @@ function runStrip(strip, track) {
     const dt = Math.min(64, now - last) / 1000; last = now;
     // 가리키는 동안 흐름이 천천히 0으로, 떠나면 다시 원래 속도로
     v += ((hoverEl || drag ? 0 : 1) - v) * Math.min(1, dt * 2.4);
-    if (!reduce) target -= STRIP.speed * innerWidth * v * dt;
+    if (!reduce && !motionPaused) target -= STRIP.speed * innerWidth * v * dt;
     x += (target - x) * (reduce ? 1 : Math.min(1, dt * 9));
     if (setW) {
       while (x < -2 * setW) { x += setW; target += setW; }

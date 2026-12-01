@@ -255,3 +255,6 @@ body.pl-on { overflow: hidden; }
   .is-open .lang button { padding: 12px 0; }
   html.menu-open, html.menu-open body { overflow: hidden; }
 }
+
+/* 프리로더 중에는 손가락 스크롤도 막는다(iOS Safari는 overflow: hidden 만으로는 새기도 한다) */
+body.pl-on { touch-action: none; overscroll-behavior: none; }
