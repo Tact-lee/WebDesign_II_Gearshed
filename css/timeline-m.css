@@ -71,7 +71,7 @@ html.m .m-stage.is-rot .stage-br {
   transform: translate3d(calc((var(--s2, 0) - 1) * 100vw), calc(var(--x, 0) * var(--T) * .5), 0) rotate(-90deg) !important;
 }
 html.m .m-stage .stage-img { filter: none !important; box-shadow: none !important; background: none !important; }
-html.m .has-stage:has(.m-stage:not(.is-rot)) .hero-hold { align-items: end; padding-bottom: var(--ms-pb, 64px); }
+html.m .has-stage:has(.m-stage:not(.is-rot):not(.is-tb)) .hero-hold { align-items: end; padding-bottom: var(--ms-pb, 64px); }
 html.m .has-stage .hero-step { justify-items: stretch; text-align: left; }
 html.m .has-stage .hero-step .block { max-width: 36rem; margin-inline: auto; }
 
@@ -150,3 +150,14 @@ html.m .sh-list button:focus-visible { outline: 2px solid var(--ink); outline-of
 
 /* 누끼에는 그림자·바탕을 넣지 않는다(사용자 지시 2026-12-02) — 들머리 물건도 */
 html.m :is(.chapter, #_) .ch-head .ch-entry img { filter: none; box-shadow: none; }
+
+/* 3D 챕터 — 글 뒤 검정 막은 쓰지 않는다(모델이 가려진다, 사용자 지시 2026-12-02). 글은 부드러운 글자 그림자로만 읽히게 */
+html.m .m3-scrim { display: none !important; }
+html.m .m3-t .block :is(p, h3) { text-shadow: 0 1px 2px rgba(11, 10, 9, .9), 0 0 16px rgba(11, 10, 9, .85), 0 0 32px rgba(11, 10, 9, .6); }
+
+/* 앰프·페달 앞·뒷면 — 앞면은 위 끝(머리 메뉴 아래), 뒷면은 아래 끝(연도 버튼 위)에 온전히. 글은 화면 가운데 */
+html.m .m-stage.is-tb { inset: 0; height: auto; display: block; }
+html.m .m-stage.is-tb .stage-img { position: absolute !important; left: var(--l) !important; top: var(--t) !important; max-width: none !important; }
+
+/* 첫 글 자리 — 옛 챕터별 모바일 규칙(Explorer·Jazzmaster·Vox AC30의 align-items·padding)이 멈춤 구간을 흐트러뜨려 글이 그림과 겹쳤다. 모든 챕터를 같은 짜임으로 */
+html.m :is(.chapter, #_).has-stage .hero-step { align-items: start !important; padding: 0 !important; }

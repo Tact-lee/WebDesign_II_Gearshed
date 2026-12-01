@@ -5,10 +5,10 @@
    - 스크롤 연출은 rAF 한 개 + IntersectionObserver로만 돌린다
    ========================================================= */
 
-import { makeSil, shapeOf } from './silhouettes.js?v=202612020350';
-import { cutout } from './media.js?v=202612020350';
-import { lang, t as tx, applyStatic } from './i18n.js?v=202612020350';
-import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612020350';
+import { makeSil, shapeOf } from './silhouettes.js?v=202612020403';
+import { cutout } from './media.js?v=202612020403';
+import { lang, t as tx, applyStatic } from './i18n.js?v=202612020403';
+import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612020403';
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -304,7 +304,7 @@ Promise.race([
 applyStatic('timeline-ui');
 if (new URLSearchParams(location.search).has('notes')) document.body.classList.add('show-notes');
 
-const data = await fetch(`data/timeline.${lang}.json?v=202612020350`).then((r) => r.json());
+const data = await fetch(`data/timeline.${lang}.json?v=202612020403`).then((r) => r.json());
 
 /* 작업 범위 — 지금은 이 챕터까지만 그린다. null 이면 전부 */
 const BUILD_UNTIL = 'strandberg-boden';
@@ -841,7 +841,8 @@ if (p.layout === 'videofull') {
     mst = document.createElement('div');
     const cuts = [st.tl, st.br].filter(Boolean).every((s) => /cut|front|back|pickup/i.test(s));
     // 기타 앞·뒷면 — 데스크톱 구도(왼쪽·오른쪽 끝에 반쪽씩)를 90° 돌려 화면 위·아래 끝에 눕혀 반쪽씩 둔다. 앰프·페달은 온전히 나란히
-    mst.className = 'm-stage' + (!cuts ? ' is-photo' : st.tl && st.br && ch.category === 'guitar' ? ' is-rot' : '');
+    // 앰프·페달 앞·뒷면은 눕히지 않고 화면 위·아래 끝에 온전히(앞면 위, 뒷면 아래), 글은 가운데
+    mst.className = 'm-stage' + (!cuts ? ' is-photo' : st.tl && st.br ? (ch.category === 'guitar' ? ' is-rot' : ' is-tb') : '');
     box.appendChild(mst);
   }
   [['tl', 'stage-tl'], ['br', 'stage-br']].forEach(([k, cls]) => {
@@ -1264,8 +1265,8 @@ function figSize(ars, W, room, g = M.g) {
 function sizeImgs(box, f) {
   box.classList.toggle('is-col', f.col);
   box.querySelectorAll('img:not(.m-then)').forEach((im) => {
-    im.style.height = f.col ? '' : `${Math.floor(f.s)}px`;
-    im.style.width = f.col ? `${Math.floor(f.s)}px` : '';
+    im.style.height = f.col ? 'auto' : `${Math.floor(f.s)}px`;   // 한쪽만 정하고 다른 쪽은 auto — 데스크톱 높이 규칙이 남아 찌그러지지 않게
+    im.style.width = f.col ? `${Math.floor(f.s)}px` : 'auto';
   });
 }
 // 네 귀퉁이가 비어 있으면 누끼(물건 그림자), 차 있으면 사진·문서(상자 그림자)
@@ -1370,6 +1371,14 @@ function fitStage(sec) {
         im.style.setProperty('--L', `${Math.round(L)}px`);
         im.style.setProperty('--T', `${Math.round(T)}px`);
         im.style.setProperty('--sh', `${Math.round(Math.max(0, T / 2 - room))}px`);   // 두께 반쪽이 글 자리를 넘으면 그만큼 화면 밖으로
+      });
+    } else if (mst.classList.contains('is-tb')) {
+      const W = innerWidth - 2 * M.side, room = (H - b0.offsetHeight) / 2 - Math.max(M.top, M.bottom) - M.gap;
+      ims.forEach((im, k) => {
+        const ar = arOf(im), h = Math.max(40, Math.min(W / ar, room)), w = h * ar;
+        im.style.width = `${Math.round(w)}px`; im.style.height = `${Math.round(h)}px`;
+        im.style.setProperty('--l', `${Math.round((innerWidth - w) / 2)}px`);
+        im.style.setProperty('--t', `${Math.round(k === 0 ? M.top : H - M.bottom - h)}px`);
       });
     } else if (mst.classList.contains('is-photo') && ims.length === 1) fill(ims[0], b0.offsetHeight, 'ms');
     else put(ims, innerWidth - 2 * M.side, b0.offsetHeight, mst, 'ms');
@@ -1485,7 +1494,8 @@ if (MOBILE) {
       if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) sheet.close();
     });
   }
-  sheet.addEventListener('close', () => nowYear.setAttribute('aria-expanded', 'false'));
+  // 손가락으로 연 시트는 닫힌 뒤 연도 버튼에 초점 테두리를 남기지 않는다(키보드로 열었으면 그대로 돌아간다)
+  sheet.addEventListener('close', () => { nowYear.setAttribute('aria-expanded', 'false'); if (sheet._touch) nowYear.blur(); });
 }
 const openSheet = () => {
   const i = railItems.findIndex((li) => li.classList.contains('is-on'));
@@ -1496,7 +1506,7 @@ const openSheet = () => {
   (items[i] || items[0]).scrollIntoView({ block: 'center' });
 };
 nowYear.setAttribute('aria-controls', MOBILE ? 'chsheet' : 'rail');
-nowYear.addEventListener('click', () => (MOBILE ? openSheet() : openNarrowRail(!railIsOpen)));
+nowYear.addEventListener('click', (e) => { sheet._touch = e.detail > 0; MOBILE ? openSheet() : openNarrowRail(!railIsOpen); });
 let scrub = null;
 railEl.addEventListener('touchstart', (e) => { if (NARROW.matches && railIsOpen) scrub = { y: e.touches[0].clientY, moved: false }; }, { passive: true });
 railEl.addEventListener('touchmove', (e) => {

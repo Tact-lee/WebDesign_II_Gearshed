@@ -2287,11 +2287,6 @@ body.past-intro #nowyear { pointer-events: auto; }
   #rail { touch-action: none; }
 }
 @media (max-width: 1100px) { #rail button { font-size: 12px; } }
-/* 모바일 3D — 글은 화면 아래에 오므로, 글이 나올 때 켜지는 막(--sl/--sr)을 아래에서 올라오는 그라데이션으로 */
-@media (max-width: 900px) {
-  .m3-scrim { display: block; top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 62%; }
-  .m3-scrim.l, .m3-scrim.r { background: linear-gradient(to top, rgba(11, 10, 9, .92) 0, rgba(11, 10, 9, .82) 50%, rgba(11, 10, 9, 0) 100%); }
-}
 /* 첫 구도 멈춤 구간 — 무대가 있는 챕터의 첫 글은 hold 화면 동안 화면 가운데에 머문다(js stageFrame 이 그동안 전환을 미룬다) */
 .has-stage .hero-step { min-height: calc(100svh + var(--hold, 0) * 100svh); align-items: start; }
 .hero-hold { position: sticky; top: 0; height: 100svh; width: 100%; display: grid; align-items: center; justify-items: inherit; }
