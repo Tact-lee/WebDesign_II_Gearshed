@@ -2241,84 +2241,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
   :root[lang="ko"] .hx-spread .block p, :root[lang="ja"] .hx-spread .block p { font-size: 14.5px !important; line-height: 1.72 !important; }
 }
 
-/* ===== 모바일(≤900px) 정리 — 2026-12-01 =====
-   가로 패널은 그대로 옆으로 넘기되, 칸 안은 세로로 쌓는다: 그림 위(44%), 글 아래. 하단 연도 표시(48px)는 비워 둔다 */
-@media (max-width: 900px) {
-  .block p { font-size: 16.5px; line-height: 1.46; margin-bottom: 11px; }
-  .block h3 { font-size: 22px; margin-bottom: 10px; }
-
-  /* 사진 반쪽 칸 — 사진 위 44%, 글은 아래 칸 가운데 */
-  .hx-panel.hx-photohalf, .hx-panel.hx-photohalf.side-r {
-    grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--phf, 44%) minmax(0, 1fr);
-    padding: 0 var(--gutter) 52px; align-content: stretch;
-  }
-  .hx-photohalf .hx-ph, .hx-photohalf.side-r .hx-ph { left: 0; right: 0; width: auto; top: 0; bottom: calc(100% - var(--phf, 44%)); }
-  .hx-photohalf .hx-ph img, .hx-photohalf.side-r .hx-ph img { left: 0; right: 0; width: 100%; height: 100%; }
-  .hx-photohalf .hx-text, .hx-photohalf.side-r .hx-text { grid-column: 1; grid-row: 2; align-self: start; justify-self: stretch; margin: 0; padding: 24px 0 0; max-width: none; }
-  /* 경계를 녹이던 가로 마스크는 세로 배치에서 아랫변을 바탕에 녹이는 쪽으로 */
-  .hx-photohalf.hx-dark .hx-ph img, .hx-photohalf.hx-dark.side-r .hx-ph img,
-  .hx-photohalf.hx-phfit .hx-ph img, .hx-photohalf.hx-dark.hx-phfit:not(.side-r) .hx-ph img {
-    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 22%); mask-image: linear-gradient(to top, transparent 0, #000 22%);
-  }
-
-  /* 문서·자료 사진(phfit) — 자르지 않고 위 칸 안에 온전히 */
-  .hx-panel.hx-photohalf.hx-phfit, .hx-panel.hx-photohalf.hx-phfit.side-r, .hx-panel.hx-photohalf.hx-phfit:not(.side-r) {
-    grid-template-columns: minmax(0, 1fr); padding: 0 var(--gutter) 48px;
-  }
-  .hx-photohalf.hx-phfit .hx-ph, .hx-photohalf.hx-phfit.side-r .hx-ph, .hx-photohalf.hx-phfit:not(.side-r) .hx-ph { left: 0; right: 0; width: auto; height: auto; top: 0; bottom: calc(100% - var(--phf, 44%)); }
-  .hx-photohalf.hx-phfit .hx-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  .hx-photohalf.hx-phfit .hx-text, .hx-photohalf.hx-phfit.side-r .hx-text, .hx-photohalf.hx-phfit:not(.side-r) .hx-text { grid-column: 1; grid-row: 2; padding: 0; }
-
-  /* 도면 두 장(sheets) — 데스크톱 2열 규칙을 풀고, 도면은 위에 작게 */
-  .hx-panel.hx-sheets { grid-template-columns: minmax(0, 1fr); grid-template-rows: 38% minmax(0, 1fr); column-gap: 0; padding: 64px var(--gutter) 48px; align-content: stretch; }
-  figure.hx-sheets { height: 100%; }
-  figure.hx-sheets img { width: auto; height: 30svh; }
-  .hx-sheets .hx-text { align-self: start; padding-top: 4px; max-width: none; }
-}
-@media (max-width: 900px) {
-  /* 하단 연도 표시 자리 — 글은 이 위에서 끝난다 */
-  .hx-panel.hx-spread, .hx-panel.hx-spread.side-r { padding-bottom: 52px; }
-  .hx-panel.hx-full.hx-full--fit { padding-bottom: 52px; }
-  /* 그 밖의 칸(도면 한 장·누끼·짝 사진) — 그림은 위 42% 안에 들어가고, 글은 아래 칸 가운데 */
-  .hx-panel.hx-sheet, .hx-panel.hx-cutout, .hx-panel.hx-pair {
-    grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--phf, 42%) minmax(0, 1fr); align-content: stretch;
-    padding: 64px var(--gutter) 52px; row-gap: 3svh;
-  }
-  .hx-panel.hx-sheet > .hx-media, .hx-panel.hx-cutout > .hx-media, .hx-panel.hx-pair > .hx-media { height: 100%; order: 0; justify-self: center; }
-  .hx-panel.hx-sheet .hx-media img, .hx-panel.hx-cutout:not(.hx-bleed) .hx-media img { height: 100%; width: auto; max-width: 100%; }
-  figure.hx-pair img { height: auto; max-height: 100%; width: calc(50% - 8px); object-fit: contain; }
-  .hx-panel.hx-sheet .hx-text, .hx-panel.hx-cutout .hx-text, .hx-panel.hx-pair .hx-text { align-self: start; justify-self: stretch; max-width: none; }
-}
-@media (max-width: 900px) {
-  /* Frying Pan 고유 연출 — 모바일에서는 그림이 위 칸(약 40%)을 벗어나 글을 덮지 않게 */
-  .hx-then { height: 40svh; top: 0; left: 50%; translate: -50% 0; }                 /* 도면이 떨어진 자리에 내려오는 사진 */
-  .hx-panel.hx-cutout.hx-bleed .hx-media { align-items: flex-end; height: 100%; overflow: visible; }
-  .hx-bleed .hx-media img { height: calc(100% + 64px + 8svh); margin-top: 0; }      /* 위로 넘쳐 잘린 윗변은 화면 밖 */
-  .hx-diag { --di: 112vw; }
-  .hx-diag .hx-media img { top: 0; left: -14vw; }                                    /* 넥이 잘린 왼쪽 아래 모서리는 화면 밖 */
-}
-@media (max-width: 900px) {
-  :root[lang] .hx-panel[data-dense] .block p { font-size: 15px; line-height: 1.4; margin-bottom: 9px; }
-  :root[lang="ko"] .hx-panel[data-dense] .block p, :root[lang="ja"] .hx-panel[data-dense] .block p { font-size: 14.5px !important; line-height: 1.65; }
-}
-@media (max-width: 900px) {
-  /* ===== 모바일 들머리 — 물건이 화면 위쪽을 크게 채우고, 제목·연도는 아래 =====
-     잘린 끝은 늘 화면 밖으로: 넥이 잘린 바디는 위로, 눕힌 바디(ES-335)는 왼쪽으로 */
-  /* 물건(바디·앰프·페달) — 억지로 키우지 않고 위쪽 칸 가운데에 온전히 담는다 */
-  :is(#ch-es-150, #ch-es-175, #ch-les-paul-goldtop, #ch-gretsch-6120, #ch-flying-v, #ch-explorer, #ch-jazzmaster, #ch-ibanez-rg550, #ch-es-335, #ch-strandberg-boden,
-      #ch-bassman, #ch-tweed-deluxe, #ch-vox-ac30, #ch-maestro-fz1, #ch-marshall-jtm45, #ch-twin-reverb, #ch-marshall-super-lead, #ch-fuzz-face,
-      #ch-vox-v846, #ch-roland-re-201, #ch-boss-ds-1, #ch-proco-rat, #ch-ibanez-ts808, #ch-marshall-jcm800, #ch-klon-centaur, #ch-kemper-profiler) .ch-head .ch-entry.ch-entry--half img {
-    left: 6vw; top: calc(64px + 2svh); width: 88vw; height: 54svh; object-fit: contain; object-position: 50% 50%;
-  }
-  /* 아래에서 솟는 들머리도 제목은 아래쪽에 — 물건이 위로 갔으므로 */
-  .chapter .ch-head.has-entry--half.has-entry--rise, .chapter .ch-head.has-entry--half.has-entry--rise.has-entry--drop { --tb: 15svh; }
-}
-@media (max-width: 900px) {
-  /* 본문 크기 통일 — 챕터 전용 규칙(18·21px)이 모바일까지 따라오지 않게 */
-  :root[lang="en"] .chapter .block p { font-size: 16.5px !important; line-height: 1.46 !important; }
-  :root[lang="en"] .chapter .hx-spread .block p, :root[lang="en"] .chapter .hx-panel[data-dense] .block p { font-size: 15px !important; line-height: 1.45 !important; }
-  :root[lang="en"] .chapter .gl-big .block p, :root[lang="en"] .chapter .hx-bigtext .block p { font-size: clamp(21px, 6vw, 27px) !important; line-height: 1.25 !important; }
-}
+/* 모바일(≤900px) 칸 짜임은 css/timeline-m.css (2026-12-02 새로 짬) */
 
 /* 좁은 화면(≤760px) 머리 메뉴 — 로고와 햄버거 버튼만. 펼치면 크림 바탕이 화면을 덮고 큰 메뉴·언어 버튼이 나온다 (버튼은 js/i18n.js) */
 .menu-btn { display: none; }
@@ -2346,12 +2269,6 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 
   .is-open .lang button { padding: 12px 0; }
   html.menu-open, html.menu-open body { overflow: hidden; }
 }
-/* 태블릿 세로(601~900px) — 쌓인 칸의 글은 한 줄 70자 안팎으로 */
-@media (min-width: 601px) and (max-width: 900px) {
-  .hx-photohalf .hx-text, .hx-photohalf.side-r .hx-text, .hx-sheets .hx-text,
-  .hx-panel.hx-sheet .hx-text, .hx-panel.hx-cutout .hx-text, .hx-panel.hx-pair .hx-text { max-width: 34em; justify-self: start; }
-}
-
 /* ===== 지금 연도 — 레일이 보이는 넓은 화면에서는 숨기고, 좁은 화면에서는 모델 목록을 여는 버튼 ===== */
 #nowyear { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; pointer-events: none; }
 body.past-intro #nowyear { pointer-events: auto; }
@@ -2370,21 +2287,11 @@ body.past-intro #nowyear { pointer-events: auto; }
   #rail { touch-action: none; }
 }
 @media (max-width: 1100px) { #rail button { font-size: 12px; } }
-/* 모바일 갤러리 글 조각 — 화면 폭(양옆 여백 제외)을 넘지 않게. 몇 챕터에만 있던 규칙을 모두에 */
-@media (max-width: 900px) { .gl-txt { max-width: calc(100vw - 2 * var(--gutter)); } }
 /* 모바일 3D — 글은 화면 아래에 오므로, 글이 나올 때 켜지는 막(--sl/--sr)을 아래에서 올라오는 그라데이션으로 */
 @media (max-width: 900px) {
   .m3-scrim { display: block; top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 62%; }
   .m3-scrim.l, .m3-scrim.r { background: linear-gradient(to top, rgba(11, 10, 9, .92) 0, rgba(11, 10, 9, .82) 50%, rgba(11, 10, 9, 0) 100%); }
 }
-@media (max-width: 900px) {
-  /* 한국어·일본어 본문 — 모바일은 15.5px(영어 16.5px와 눈높이가 맞는 크기), 넘치는 칸만 14.5px */
-  :root[lang="ko"] .chapter .block p, :root[lang="ja"] .chapter .block p { font-size: 15.5px !important; line-height: 1.7 !important; }
-  :root[lang="ko"] .chapter .hx-panel[data-dense] .block p, :root[lang="ja"] .chapter .hx-panel[data-dense] .block p,
-  :root[lang="ko"] .chapter .hx-spread .block p, :root[lang="ja"] .chapter .hx-spread .block p { font-size: 14.5px !important; line-height: 1.62 !important; }
-  .hx-panel.hx-sheets { grid-template-rows: var(--phf, 38%) minmax(0, 1fr); }
-}
-
 /* 첫 구도 멈춤 구간 — 무대가 있는 챕터의 첫 글은 hold 화면 동안 화면 가운데에 머문다(js stageFrame 이 그동안 전환을 미룬다) */
 .has-stage .hero-step { min-height: calc(100svh + var(--hold, 0) * 100svh); align-items: start; }
 .hero-hold { position: sticky; top: 0; height: 100svh; width: 100%; display: grid; align-items: center; justify-items: inherit; }

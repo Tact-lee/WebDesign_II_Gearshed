@@ -4,7 +4,7 @@
 // Guitar and amp are optional too: with no amp the pedals (or the bare guitar) go straight out; with no guitar it is silent.
 
 import { GUITARS, PEDALS, AMPS, buildChain, buildMaster, loadDI } from './signal-audio.js';
-import { applyStatic, t as tx } from './i18n.js?v=202612020254';
+import { applyStatic, t as tx } from './i18n.js?v=202612020350';
 
 applyStatic('signal');
 const ui = (s, vars) => tx('signal', s, s, vars);
@@ -113,7 +113,60 @@ function renderStage() {
   layout();
 }
 
+/* 좁은 화면(≤900px) — 데스크톱의 가로 구성을 90° 돌린 세로 체인: 기타는 위에 눕고(넥이 오른쪽), 케이블은 아래로 곧게, 페달은 케이블 위에
+   위아래로 줄 서고, 앰프는 맨 아래. 케이블은 화면 폭 40% 자리 — 오른쪽은 페달 이름 자리. 크기는 화면 높이(svh) 기준 */
+const VERT = matchMedia('(max-width: 900px)');
+const PH_V = 8;   // 세로 체인에서 페달 기본 높이(svh)
+function layoutV() {
+  const sr = stage.getBoundingClientRect(), W = sr.width, H = sr.height, svh = innerHeight / 100;
+  const cx = Math.round(W * 0.4), gF = $('.slot-guitar'), aF = $('.slot-amp');
+  const g = byId(GUITARS, state.guitar), a = byId(AMPS, state.amp);
+  let y0 = 0, y1 = H;
+  if (g) {
+    const L = Math.min(0.92 * W, (W - 12 - cx) / 0.75) * g.k, T = L * g.ar;   // 눕힌 길이·두께 — 헤드까지 화면 안에, 기타끼리 실제 길이 비율(k)
+    Object.assign(gF.style, { left: `${Math.round(cx - 0.25 * L)}px`, top: '8px', width: `${Math.round(L)}px`, height: `${Math.round(T)}px` });
+    gF.style.setProperty('--L', `${Math.round(L)}px`); gF.style.setProperty('--T', `${Math.round(T)}px`);
+    y0 = 8 + T * 0.86;                                                   // 몸통 아래 가장자리에서 케이블이 나온다
+  }
+  if (a) {
+    let ah = (a.ar > 2 ? 7 : 13) * svh;
+    ah = Math.min(ah, (W * 0.62) / a.ar);
+    const aw = ah * a.ar, top = H - 28 - ah;                            // 28: 아래 이름 자리
+    Object.assign(aF.style, { left: `${Math.round(Math.max(8, cx - aw / 2))}px`, top: `${Math.round(top)}px`, width: `${Math.round(aw)}px`, height: `${Math.round(ah)}px` });
+    y1 = top + 2;
+  }
+  const items = [...board.children].map((li) => { const p = byId(PEDALS, li.dataset.id); return { li, w: PH_V * svh * p.h }; });
+  const pv = preview?.kind === 'pedal' ? byId(PEDALS, preview.id) : null;
+  if (pv) items.splice(preview.at, 0, { li: null, w: PH_V * svh * pv.h });
+  const sum = items.reduce((s, it) => s + it.w, 0), span = y1 - y0, minGap = 20;
+  const s = items.length ? Math.min(1, (span - minGap * (items.length + 1)) / sum) : 1;
+  const gap = (span - sum * s) / (items.length + 1);
+  let y = y0 + gap, from = y0;
+  const segs = [];
+  items.forEach((it) => {
+    const w = it.w * s;
+    if (!it.li) { y += w + gap; return; }
+    it.li.style.setProperty('--s', s.toFixed(3));
+    it.li.style.setProperty('--x', `${cx}px`);
+    if (!it.li.classList.contains('is-dragging')) it.li.style.setProperty('--y', `${y + w / 2}px`);
+    if (!it.li.dataset.placed) { it.li.dataset.placed = '1'; it.li.classList.add('is-new'); requestAnimationFrame(() => requestAnimationFrame(() => it.li.classList.remove('is-new'))); }
+    segs.push([from, y]); from = y + w; it.cx = y + w / 2; y += w + gap;
+  });
+  segs.push([from, y1]);
+  slot.hidden = true;
+  if (!preview) baseCx = items.map((it) => it.cx);
+  geo = { vert: true, cx, cy: 0, segs: pv ? [] : segs, items: items.filter((it) => it.li), x0: y0, x1: y1, svh };
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (wire.width !== Math.round(W * dpr) || wire.height !== Math.round(H * dpr)) { wire.width = Math.round(W * dpr); wire.height = Math.round(H * dpr); }
+  g2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
 function layout() {
+  if (VERT.matches) { layoutV(); return; }
+  for (const f of document.querySelectorAll('.slot')) f.removeAttribute('style');   // 세로 체인에서 준 자리를 지운다
+  if (state.guitar) $('.slot-guitar').style.setProperty('--k', byId(GUITARS, state.guitar).k.toFixed(3));
+  if (state.amp) $('.slot-amp').style.setProperty('--ah', byId(AMPS, state.amp).ar > 2 ? '14svh' : '32svh');
   const sr = stage.getBoundingClientRect();
   const gr = $('.slot-guitar img').getBoundingClientRect(), ar = $('.slot-amp img').getBoundingClientRect();
   const probe = getComputedStyle(document.documentElement);
@@ -165,14 +218,17 @@ const scale = [], bufs = [];
 const N = 1100;                                                        // samples shown per segment (~25 ms)
 function draw() {
   if (!geo) return;
-  const { cy, svh } = geo, H = Math.min(9 * svh, 78);
+  const { cy, svh } = geo, H = geo.vert ? Math.min(5 * svh, 40) : Math.min(9 * svh, 78);   // 세로 체인은 옆 이름 자리를 남긴다
   const segs = geo.segs.length ? geo.segs : [[geo.x0, geo.x1]];
   g2.clearRect(0, 0, wire.width, wire.height);
   g2.lineWidth = 1.6; g2.lineJoin = 'round'; g2.lineCap = 'round'; g2.strokeStyle = '#15130f';
   const taps = state.playing && cur && geo.segs.length ? cur.ch.taps : null;
+  // 가로 체인은 (진행, 흔들림) → (x, y), 세로 체인은 → (cx + 흔들림, y)
+  const P = geo.vert ? (t, v) => [geo.cx + v, t] : (t, v) => [t, cy - v];
+  const lineTo = (t, v) => g2.lineTo(...P(t, v));
   segs.forEach(([a, b], i) => {
     if (b - a < 2) return;
-    g2.beginPath(); g2.moveTo(a, cy);
+    g2.beginPath(); g2.moveTo(...P(a, 0));
     const an = taps && taps[i];
     if (an) {
       const d = bufs[i] && bufs[i].length === an.fftSize ? bufs[i] : (bufs[i] = new Float32Array(an.fftSize));
@@ -183,10 +239,10 @@ function draw() {
       const w = b - a;
       for (let k = 0; k <= w; k += 1.5) {
         const u = k / w, v = d[t0 + Math.floor(u * (N - 1))] || 0, taper = 1 - (2 * u - 1) ** 10;
-        g2.lineTo(a + k, cy - v * scale[i] * taper);
+        lineTo(a + k, v * scale[i] * taper);
       }
     }
-    g2.lineTo(b, cy); g2.stroke();
+    lineTo(b, 0); g2.stroke();
   });
 }
 let raf = 0, last = 0;
@@ -300,6 +356,7 @@ function bindShelfDrag(b, x, kind) {
     const sr = stage.getBoundingClientRect(), y = e.clientY - sr.top, px = e.clientX - sr.left;
     if (e.clientY >= $('.shelf').getBoundingClientRect().top) return null;
     if (kind !== 'pedal') return { kind, id: x.id };
+    if (geo.vert) return Math.abs(px - geo.cx) >= 120 ? null : { kind, id: x.id, at: baseCx.filter((c) => c < y).length };
     if (Math.abs(y - geo.cy) >= geo.svh * 16) return null;
     return { kind, id: x.id, at: baseCx.filter((c) => c < px).length };
   }
@@ -333,9 +390,10 @@ function bindPedal(li) {
     if (!drag.moved && Math.hypot(dx, dy) < 6) return;
     drag.moved = true; drag.last = e; li.classList.add('is-dragging');
     const sr = stage.getBoundingClientRect();
-    li.style.setProperty('--x', `${e.clientX - sr.left}px`);
-    li.style.translate = `0 ${dy}px`;
-    const out = Math.abs(dy) > geo.svh * 12;
+    // 케이블을 따라 끌면 순서가, 케이블에서 멀리 끌어내면 빠진다(세로 체인은 위아래가 케이블 방향)
+    if (geo.vert) { li.style.setProperty('--y', `${e.clientY - sr.top}px`); li.style.translate = `${dx}px 0`; }
+    else { li.style.setProperty('--x', `${e.clientX - sr.left}px`); li.style.translate = `0 ${dy}px`; }
+    const out = geo.vert ? Math.abs(dx) > 90 : Math.abs(dy) > geo.svh * 12;
     if (out !== li.classList.contains('is-out')) { li.classList.toggle('is-out', out); held = out ? { kind: 'pedal', id: li.dataset.id, from: 'stage', over: true } : null; syncShelf(); }
     document.body.classList.add('is-holding');
   });
@@ -344,7 +402,7 @@ function bindPedal(li) {
     const id = li.dataset.id, moved = drag.moved, out = li.classList.contains('is-out');
     drag = null; li.classList.remove('is-dragging', 'is-out'); li.style.translate = ''; held = null; document.body.classList.remove('is-holding');
     if (!moved || out) { togglePedal(id); return; }
-    const x = e.clientX - stage.getBoundingClientRect().left;
+    const r = stage.getBoundingClientRect(), x = geo.vert ? e.clientY - r.top : e.clientX - r.left;
     const others = geo.items.filter((it) => it.li !== li);
     const to = others.filter((it) => it.cx < x).length;
     if (!move(id, to)) layout();
@@ -356,7 +414,7 @@ function bindPedal(li) {
   li.addEventListener('pointercancel', () => { drag = null; li.classList.remove('is-dragging', 'is-out'); li.style.translate = ''; held = null; document.body.classList.remove('is-holding'); syncShelf(); layout(); });
   li.addEventListener('keydown', (e) => {
     const id = li.dataset.id, i = state.chain.indexOf(id);
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); if (move(id, i + (e.key === 'ArrowLeft' ? -1 : 1))) board.querySelector(`[data-id="${id}"]`).focus(); }
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) { e.preventDefault(); if (move(id, i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1))) board.querySelector(`[data-id="${id}"]`).focus(); }
     if (e.key === 'Delete' || e.key === 'Backspace' || e.key === 'Enter') { e.preventDefault(); togglePedal(id); $(`.g-pedals .pick[data-id="${id}"]`).focus(); }
   });
 }
@@ -415,6 +473,7 @@ addEventListener('keydown', (e) => {
   e.preventDefault(); setPlaying(!state.playing);
 });
 addEventListener('resize', () => layout());
+VERT.addEventListener('change', () => layout());
 for (const img of document.querySelectorAll('.slot img')) img.addEventListener('load', () => layout());
 
 renderShelf();

@@ -327,6 +327,11 @@ body.pl-on .pl { pointer-events: auto; }
   .a-pin b { font-size: 14px; }
 }
 @media (max-width: 760px) { .gear { padding-top: 88px; } }
+/* 모바일 연주자 첫 사진 — 세로 화면을 꽉 채우면 얼굴·악기가 잘린다. 화면 폭에 온전한 한 장(머리 메뉴 아래), 이름은 바로 밑 */
+@media (max-width: 760px) {
+  .a-hero { height: auto; padding-top: 72px; background: none; display: flex; justify-content: center; }
+  .a-hero img { width: auto; max-width: 100%; height: auto; max-height: 68svh; }
+}
 
 /* 프리로더 중에는 손가락 스크롤도 막는다(iOS Safari는 overflow: hidden 만으로는 새기도 한다) */
 body.pl-on { touch-action: none; overscroll-behavior: none; }

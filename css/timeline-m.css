@@ -1,0 +1,152 @@
+/* GEARSHED Timeline — 모바일(≤900px) 칸 짜임, 2026-12-02 새로 짬
+   원칙: 그림은 자르지 않는다(원래 비율 그대로 가장 크게). 그림 위·글 아래, 그 묶음은 칸 가운데.
+   가로로 넘어가는 진행(패널·갤러리)은 데스크톱 그대로 둔다.
+   여백은 4px 눈금 — 머리 메뉴 아래 72, 연도 버튼 위 64, 양옆 24, 그림과 글 사이 24, 그림끼리 12.
+   크기 계산은 js/timeline.js 의 fitMobile(같은 값의 M)이 칸마다 하고, 여기서는 자리만 잡는다.
+   html.m 은 js 가 ≤900px 에서 붙인다(데스크톱 규칙보다 앞서도록 이 접두를 쓴다) */
+
+html.m { --gutter: 24px; }
+
+/* ===== 그림 칸(hx-m) — 사진 반쪽·전면 사진·도면·누끼·짝 사진·펼침을 모두 이 한 가지로 ===== */
+html.m .hx-panel.hx-m {
+  display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch;
+  gap: 40px; padding: 72px 24px 64px;   /* 그림은 위, 글은 그 밑에 남는 자리 가운데(.hx-tin 의 margin auto) */
+}
+html.m .hx-m.hx-dark { background: #0b0a09; color: var(--paper-on-night); }
+html.m .m-fig { position: relative; flex: none; margin: 0; display: flex; justify-content: center; align-items: center; gap: 12px; }
+html.m .m-fig.is-col { flex-direction: column; }
+html.m .m-fig.is-photo { margin-inline: -24px; }                       /* 장면 사진은 화면 폭 끝까지 */
+html.m .m-fig img { display: block; flex: none; max-width: 100%; width: auto; height: auto; }
+html.m .m-fig:not(.is-photo) img:not(.m-alpha):not(.m-then) { box-shadow: 0 8px 24px rgba(21, 19, 15, .16), 0 0 0 1px rgba(21, 19, 15, .06); }
+html.m .m-fig img.m-alpha, html.m .m-fig .m-then { box-shadow: none !important; background: none !important; filter: none; }   /* 누끼는 바탕·그림자 없이 그대로 */
+html.m .hx-dark .m-fig:not(.is-photo) img:not(.m-alpha):not(.m-then) { box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
+/* Frying Pan — 도면 두 장이 빠지고 그 자리에 사진이 든다(js 가 칸에 --g1·--g2 를 준다) */
+html.m [data-then] .m-fig > img:not(.m-then) { opacity: calc(1 - var(--g1, 0)); }
+html.m .m-fig .m-then { position: absolute; inset: 0; margin: auto; max-height: 100%; opacity: var(--g2, 0); }
+html.m .m-fig .m-then[data-cut="t"] { inset: auto 0; max-height: none; max-width: none; }   /* 잘린 누끼 — 위 끝은 칸 밖(top·height는 js) */
+
+/* 화면을 채워야 할 사진(data-mode=photo) — 위 끝부터 폭 끝까지. 어두운 칸은 아랫변을 검정으로 녹이고 글이 그 위에 얹힌다 */
+html.m .hx-m[data-mode="photo"] { justify-content: flex-start; padding-top: 0; }
+html.m .hx-m[data-mode="photo"] .m-fig img { max-width: none; object-fit: cover; box-shadow: none; }
+html.m .hx-m.hx-dark[data-mode="photo"] .m-fig img { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 128px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 128px), transparent); }
+/* 넥이 잘린 누끼 — 잘린 쪽 칸 끝에 붙여 끝을 화면 밖으로(24px), 글은 반대쪽 */
+html.m .hx-m[data-mode="cut-t"] { justify-content: flex-start; padding-top: 0; }
+html.m .hx-m[data-mode="cut-b"] { flex-direction: column-reverse; justify-content: flex-start; padding-bottom: 0; }
+html.m .hx-m:is([data-mode="cut-t"], [data-mode="cut-b"]) .m-fig { display: block; }
+html.m .hx-m[data-mode="cut-t"] .m-fig img { margin: -24px auto 0; max-width: none; }
+html.m .hx-m[data-mode="cut-b"] .m-fig img { margin: 0 auto -24px; max-width: none; }
+html.m .hx-m[data-mode="cut-l"] .m-fig { justify-content: flex-start; margin-left: -48px; }
+html.m .hx-m[data-mode="cut-l"] .m-fig img { max-width: none; }
+
+html.m .hx-m .hx-text { flex: 1 1 auto; min-height: 0; overflow: hidden; width: 100%; max-width: none; margin: 0; display: flex; flex-direction: column; }
+html.m .hx-m .hx-tin { width: 100%; max-width: 36rem; margin: auto; }   /* 넘치면 auto 가 0 이 되어 위에서부터(흘림은 js) */
+html.m .hx-m .block { max-width: none; }
+html.m .hx-m .block:last-child p:last-child { margin-bottom: 0; }
+
+/* ===== 무대(첫 구도) — 모서리 누끼·사진은 반쪽씩 걸치지 않고 위에 온전히, 첫 글은 그 아래 ===== */
+html.m .m-stage {
+  position: absolute; left: 24px; right: 24px; top: var(--ms-top, 72px); height: var(--ms-h, 40svh); z-index: 1;
+  display: flex; justify-content: center; align-items: center; gap: 12px; pointer-events: none;
+  opacity: calc(var(--s1, 0) * (1 - var(--x, 0)));
+  transform: translate3d(0, calc((1 - var(--s1, 0)) * 24px - var(--x, 0) * 24px), 0);
+}
+html.m .m-stage.is-photo { left: 0; right: 0; }
+html.m .m-stage.is-col { flex-direction: column; }
+html.m .m-stage .stage-img {
+  position: static !important; inset: auto !important; transform: none !important; rotate: none !important; translate: none !important; scale: none !important;
+  margin: 0 !important; opacity: 1 !important; max-width: 100% !important; flex: none; will-change: auto;
+}
+/* 사진 한 장 — 위 끝부터 폭 끝까지(js 가 높이를 정하고 1.3배까지 키워 잘라 쓴다) */
+html.m .m-stage.is-photo .stage-img:only-child { width: 100% !important; height: 100% !important; object-fit: cover; }
+/* 기타 앞·뒷면 — 데스크톱 구도를 90° 돌린 것. 앞면은 위 끝에 넥이 오른쪽으로, 뒷면은 아래 끝에 넥이 왼쪽으로 눕고 각각 두께의 반쪽만 보인다.
+   몸통 끝은 화면 밖 24px, 넥 끝은 화면 폭 너머. 들어올 때 앞면은 오른쪽에서, 뒷면은 왼쪽에서(데스크톱의 위·아래), 나갈 때는 위·아래로 */
+html.m .m-stage.is-rot { inset: 0; height: auto; display: block; opacity: 1; transform: none; }
+html.m .m-stage.is-rot .stage-img { position: absolute !important; width: var(--T) !important; height: var(--L) !important; max-width: none !important; }
+html.m .m-stage.is-rot .stage-tl {
+  left: calc(var(--L) / 2 - var(--T) / 2 - 24px) !important; top: calc(var(--L) / -2 - var(--sh, 0px)) !important;
+  transform: translate3d(calc((1 - var(--s1, 0)) * 100vw), calc(var(--x, 0) * var(--T) * -.5), 0) rotate(90deg) !important;
+}
+html.m .m-stage.is-rot .stage-br {
+  left: calc(100vw - var(--L) / 2 - var(--T) / 2 + 24px) !important; top: calc(100% - var(--L) / 2 + var(--sh, 0px)) !important;
+  transform: translate3d(calc((var(--s2, 0) - 1) * 100vw), calc(var(--x, 0) * var(--T) * .5), 0) rotate(-90deg) !important;
+}
+html.m .m-stage .stage-img { filter: none !important; box-shadow: none !important; background: none !important; }
+html.m .has-stage:has(.m-stage:not(.is-rot)) .hero-hold { align-items: end; padding-bottom: var(--ms-pb, 64px); }
+html.m .has-stage .hero-step { justify-items: stretch; text-align: left; }
+html.m .has-stage .hero-step .block { max-width: 36rem; margin-inline: auto; }
+
+/* 전면 사진 — 위 끝부터 폭 끝까지, 아랫변은 검정으로 녹고 첫 칸 글이 그 위에 얹힌다 */
+html.m .stage-full, html.m .stage-full--fit { background: #0b0a09; }
+html.m .stage-full .stage-full-img {
+  inset: auto !important; left: 0 !important; right: auto !important; top: var(--fz-top, 72px) !important;
+  width: 100% !important; height: var(--fz-h, 40svh) !important; object-fit: cover !important; transform: none !important;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 128px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 128px), transparent);
+}
+html.m .stage-full-dim, html.m .stage-full-cap { display: none; }
+html.m .has-stage .hx-panel.hx-full:first-child {
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; padding: 0 24px var(--fz-pb, 64px);
+}
+html.m .has-stage .hx-panel.hx-full:first-child .hx-text {
+  width: 100%; max-width: 36rem; margin: 0 auto; height: auto; max-height: none; justify-self: auto; align-self: auto; text-align: left;
+}
+
+/* ===== 갤러리 — 옆으로 흐르는 띠는 그대로. 조각은 js 가 한 줄에 차례로 놓고, 글 조각은 세로 가운데 ===== */
+html.m .gl-it.gl-mid { top: 0; bottom: 0; display: flex; align-items: center; }
+html.m .gl-it.gl-up { padding-bottom: 20svh; }   /* 가운데에서 10svh 위 */
+html.m .gl-it.gl-dn { padding-top: 20svh; }      /* 가운데에서 10svh 아래 */
+html.m .gl-img img { box-shadow: 0 8px 24px rgba(21, 19, 15, .2); }
+html.m .gl-cut img { box-shadow: none; filter: none; }
+
+/* ===== 영상 — 화면을 채우려 자르지 않고 16:9 온전히(검은 바탕 가운데) ===== */
+html.m .hx-vwrap video, html.m .hx-vfull--top .hx-vwrap video { object-fit: contain; object-position: 50% 50%; }
+
+/* ===== 들머리 — 물건은 위쪽 칸 가운데에 온전히, 제목·연도는 아래(잘린 끝은 화면 밖) ===== */
+/* :is(.chapter, #_) — 모든 챕터에 걸리면서 아이디 하나만큼 무거워져 챕터별 데스크톱 규칙(#ch-…)을 이긴다 */
+html.m :is(.chapter, #_) .ch-head .ch-entry.ch-entry--half img {
+  left: 24px; top: 72px; width: calc(100vw - 48px); height: 54svh; object-fit: contain; object-position: 50% 50%;
+}
+/* 넥이 잘린 들머리 누끼 — 위가 잘린 것은 위 끝 너머로 올려 붙이고, 왼쪽이 잘린 것(ES-335)은 왼쪽 끝 너머로 */
+html.m :is(.chapter, #_) .ch-head .ch-entry.ch-entry--half img[data-cut="t"] { left: 0; width: 100vw; top: -16px; height: 72svh; object-position: 50% 0; }   /* 잘린 끝만 화면 위로 — 몸통은 화면 폭 끝까지(더 키우면 옆이 잘린다), 지판·몸통 모양은 다 보이게 */
+html.m :is(.chapter, #_) .ch-head .ch-entry.ch-entry--half img[data-cut="l"] { left: -16vw; width: 116vw; object-position: 0 50%; }
+html.m .chapter .ch-head.has-entry--half.has-entry--rise, html.m .chapter .ch-head.has-entry--half.has-entry--rise.has-entry--drop { --tb: 15svh; }
+
+/* ===== 본문 크기 — 영어 16px/1.5, 한·일 15.5px/1.7. 긴 칸(data-dense)은 한 단계 작게 ===== */
+html.m:root[lang] .chapter .block p { font-size: 16px !important; line-height: 1.5 !important; margin-bottom: 12px; }
+html.m:root[lang] .chapter .block h3 { font-size: 22px; margin-bottom: 12px; }
+html.m:root[lang] .chapter .hx-panel[data-dense] .block p { font-size: 15px !important; line-height: 1.45 !important; margin-bottom: 8px; }
+html.m:root[lang="ko"] .chapter .block p, html.m:root[lang="ja"] .chapter .block p { font-size: 15.5px !important; line-height: 1.7 !important; }
+html.m:root[lang="ko"] .chapter .hx-panel[data-dense] .block p, html.m:root[lang="ja"] .chapter .hx-panel[data-dense] .block p { font-size: 14.5px !important; line-height: 1.62 !important; }
+html.m:root[lang] .chapter .gl-big .block p { font-size: clamp(21px, 6vw, 27px) !important; line-height: 1.25 !important; }
+html.m .chapter .block p { text-wrap: pretty; }
+html.m .gl-txt { max-width: calc(100vw - 48px); }
+
+/* ===== 챕터 목록 — 레일 대신 연도 버튼으로 여는 아래쪽 시트 ===== */
+html.m #rail { display: none; }
+html.m #chsheet {
+  position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-width: none; max-height: 82svh; padding: 0;
+  border: 0; border-radius: 16px 16px 0 0; background: var(--cream); color: var(--ink);
+  display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain;
+  translate: 0 100%; transition: translate .4s cubic-bezier(.22, 1, .36, 1), overlay .4s allow-discrete, display .4s allow-discrete;
+}
+html.m #chsheet:not([open]) { display: none; }
+html.m #chsheet[open] { translate: 0 0; }
+@starting-style { html.m #chsheet[open] { translate: 0 100%; } }
+html.m #chsheet::backdrop { background: rgba(11, 10, 9, .48); overflow: hidden; overscroll-behavior: contain; }
+html.m .sh-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 24px; border-bottom: 1px solid rgba(21, 19, 15, .08); }
+html.m .sh-head h2 { margin: 0; font: 600 12px/1 var(--f-title); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+html.m .sh-close { min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--ink); font: 500 14px/1 var(--f-title); cursor: pointer; }
+html.m .sh-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 8px 0 max(24px, env(safe-area-inset-bottom, 0px)); }
+html.m .sh-list button {
+  display: grid; grid-template-columns: 48px 1fr; align-items: baseline; gap: 12px; width: 100%; min-height: 48px;
+  padding: 12px 24px; border: 0; background: none; color: var(--ink-2); text-align: left; cursor: pointer;
+  font: 400 17px/1.25 var(--f-title);
+}
+html.m .sh-list .yr { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+html.m .sh-list b { font-weight: 600; color: var(--ink); }
+html.m .sh-list li.is-on button { background: rgba(21, 19, 15, .06); color: var(--ink); }
+html.m .sh-list li.is-on .yr { color: var(--ink); }
+html.m .sh-list button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) { html.m #chsheet { transition: none; } }
+
+/* 누끼에는 그림자·바탕을 넣지 않는다(사용자 지시 2026-12-02) — 들머리 물건도 */
+html.m :is(.chapter, #_) .ch-head .ch-entry img { filter: none; box-shadow: none; }

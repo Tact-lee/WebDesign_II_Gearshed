@@ -163,6 +163,12 @@ body.is-booting .cue { opacity: 0; }
   .hero { width: calc(100vw - 2 * var(--gutter)); }
   .hero h1 { font-size: clamp(30px, 10.4vw, 52px); line-height: .92; }
   .panel-body { grid-template-columns: 1fr; row-gap: 22px; }
+  /* 섹션 사진 — 세로 화면에서 꽉 채우면 가로 사진의 2/3가 잘린다. 온전한 한 장을 어두운 바탕 가운데에, 제목·설명은 바로 아래 */
+  .panel { display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 72px 0 64px; }
+  .panel-img { position: relative; inset: auto; flex: none; width: 100%; height: auto; max-height: 56svh; object-fit: contain; transform: none; }
+  .panel::after { display: none; }
+  .panel-body { position: relative; left: auto; right: auto; bottom: auto; padding: 0 24px; }
+  .panel h2 { margin-bottom: 12px; }
 }
 
 /* ---------- 움직임 줄이기 — 다가오는 장면과 넘기기 없이 바뀐다 ---------- */

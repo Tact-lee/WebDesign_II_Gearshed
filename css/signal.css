@@ -168,19 +168,34 @@ h1 { margin: 0; font: 700 clamp(40px, 4.4vw, 76px)/.95 var(--f-title); letter-sp
   .pedal, .pick img, .slot img, .play { transition: none; }
 }
 
-/* ---------- narrow screens: stack, no stage drawing ---------- */
+/* ---------- narrow screens (≤900px): 데스크톱 가로 체인을 90° 돌린 세로 체인 (자리·크기는 js/signal.js layoutV)
+   기타는 위에 눕고(넥 오른쪽), 케이블은 화면 폭 40% 자리에서 아래로, 페달은 그 위에 줄 서고 이름은 오른쪽, 앰프는 맨 아래.
+   재생 줄·무대·선반이 한 화면에 들도록 무대 높이 = 화면 높이 − (재생 줄 + 선반) ---------- */
 @media (max-width: 900px) {
-  :root { --floor: 62svh; --gh: 40svh; --ph: 9svh; }
-  #rig { height: auto; min-height: 0; overflow: visible; padding: 90px var(--gutter) 6svh; }
+  #rig { height: auto; min-height: 0; overflow: visible; padding: 88px var(--gutter) 16px; }
   .head, .transport { position: static; width: auto; transform: none; }
-  .transport { margin: 3svh 0; }
-  .stage { position: relative; height: 66svh; margin: 0 calc(var(--gutter) * -1); }
-  .slot-guitar { left: var(--gutter); }
-  .slot-amp { right: var(--gutter); }
-  .slot-amp img { height: calc(var(--ah, 32svh) * .55); }
-  .shelf { position: static; grid-template-columns: 1fr; gap: 4svh; }
-  .items { overflow-x: auto; justify-content: flex-start !important; padding-bottom: 6px; }
-  .g-pedals h2, .g-amps h2 { text-align: left; }
+  h1 { font-size: 40px; }
+  .lede { margin-top: 12px; font-size: 18px; }
+  .transport { margin: 24px 0 8px; justify-content: space-between; gap: 16px; }
+  .vol input { width: 112px; }
+  .stage { position: relative; height: max(360px, calc(100svh - 332px)); margin: 0 calc(var(--gutter) * -1); }
+  .slot-guitar, .slot-amp { right: auto; bottom: auto; }
+  .slot-guitar img { position: absolute; left: 50%; top: 50%; width: var(--T); height: var(--L); max-width: none; translate: -50% -50%; rotate: 90deg;
+    filter: drop-shadow(8px 0 10px rgba(21, 19, 15, .22)); }          /* 돌린 그림이라 그림자 방향도 돌려 화면 아래로 */
+  .slot-guitar figcaption { left: auto; right: calc(75% + 12px); top: calc(100% + 4px); text-align: right; }   /* 케이블 왼쪽 — 페달 이름(오른쪽)과 겹치지 않게 */
+  .slot-amp img { width: 100%; height: 100%; }
+  .slot-amp figcaption { left: 50%; top: calc(100% + 8px); translate: -50% 0; }
+  .pedal { top: 0; transform: translate3d(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 50%), 0); }
+  .pedal img { height: calc(8svh * var(--h, 1) * var(--s, 1)); }
+  .pedal .name { left: calc(100% + 12px); top: 50%; transform: translateY(-50%); }
+  .shelf { position: static; grid-template-columns: 1fr; gap: 12px; padding-top: 12px; }
+  .group h2 { margin-bottom: 8px; text-align: left !important; }
+  .items { overflow-x: auto; justify-content: flex-start !important; gap: 10px; padding-bottom: 4px; scrollbar-width: none; }
+  .items::-webkit-scrollbar { display: none; }
+  .g-guitars .pick img { height: calc(7svh * var(--k, 1)); }
+  .g-pedals .pick img { height: calc(4svh * var(--h, 1)); }
+  .g-amps .pick img { height: calc(var(--th, 6svh) * .7); }
+  .pick { min-width: 32px; min-height: 44px; align-content: end; }
   .sources .cols { grid-template-columns: 1fr; gap: 4svh; }
 }
 
@@ -228,6 +243,7 @@ body.pl-on { overflow: hidden; }
 .pl-bg { position: absolute; inset: 0; background: var(--ink); transition: opacity 1.1s cubic-bezier(.45, 0, .25, 1); }
 .pl canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pl.is-out .pl-bg { opacity: 0; }
+@media (max-width: 900px) { .pl canvas { transition: opacity .8s cubic-bezier(.45, 0, .25, 1); } .pl.is-out canvas { opacity: 0; } }
 
 /* 좁은 화면(≤760px) 머리 메뉴 — 로고와 햄버거 버튼만. 펼치면 크림 바탕이 화면을 덮고 큰 메뉴·언어 버튼이 나온다 (버튼은 js/i18n.js) */
 .menu-btn { display: none; }

@@ -5,14 +5,31 @@
    - 스크롤 연출은 rAF 한 개 + IntersectionObserver로만 돌린다
    ========================================================= */
 
-import { makeSil, shapeOf } from './silhouettes.js?v=202612020254';
-import { cutout } from './media.js?v=202612020254';
-import { lang, t as tx, applyStatic } from './i18n.js?v=202612020254';
-import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612020254';
+import { makeSil, shapeOf } from './silhouettes.js?v=202612020350';
+import { cutout } from './media.js?v=202612020350';
+import { lang, t as tx, applyStatic } from './i18n.js?v=202612020350';
+import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612020350';
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 모바일(≤900px) — 그림이 든 칸을 "그림 위 + 글 아래" 한 가지 칸(hx-m)으로 다시 짠다. 스타일은 css/timeline-m.css
+const MQ_M = matchMedia('(max-width: 900px)');
+const MOBILE = MQ_M.matches;
+if (MOBILE) document.documentElement.classList.add('m');
+// shortcut: 경계를 넘나드는 창 크기 변경은 새로 불러 다시 짠다, 자주 바뀌는 화면이 생기면 칸을 다시 그리는 쪽으로
+MQ_M.addEventListener('change', () => location.reload());
+// 넥(지판)이 잘린 누끼와 잘린 쪽(t 위 · b 아래 · l 왼쪽) — 모바일에서 그쪽 끝을 화면 밖으로 넘긴다
+// shortcut: 그림 테두리로는 머리·평평한 끝과 잘린 넥을 가를 수 없어 파일로 정한다, 잘린 누끼를 새로 쓰면 여기에 더할 것
+const NECK_CUT = {
+  'frying-pan/pickup.webp': 't', 'frying-pan/body-back.webp': 't', 'frying-pan/nameplate.webp': 'b', 'frying-pan/angle.webp': 'l',
+  'es-150/body-front.webp': 't', 'es-175/body-front.webp': 't', 'les-paul-goldtop/body-front.webp': 't',
+  'gretsch-6120/body-front.webp': 't', 'gretsch-6120/body-34.webp': 't', 'es-335/body-side.webp': 'l',
+  'flying-v/guitarpoint-front-body-cutout.webp': 't', 'flying-v/guitarpoint-back-body-cutout.webp': 't',
+  'explorer/korina-front-cutout.webp': 't', 'explorer/korina-back-cutout.webp': 't',
+  'jazzmaster/front-cutout.webp': 't', 'jazzmaster/back-cutout.webp': 't', 'ibanez-rg550/body-front.webp': 't',
+};
+const cutOf = (src) => NECK_CUT[String(src).split('/').slice(-2).join('/')] || '';
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 // 이미지 대체 텍스트 — assets.alts[파일명] > 캡션 > "브랜드 모델: 파일명 낱말"(읽을 수 있는 이름일 때만) > "브랜드 모델"
 const altFor = (ch, src, cap) => {
@@ -287,7 +304,7 @@ Promise.race([
 applyStatic('timeline-ui');
 if (new URLSearchParams(location.search).has('notes')) document.body.classList.add('show-notes');
 
-const data = await fetch(`data/timeline.${lang}.json?v=202612020254`).then((r) => r.json());
+const data = await fetch(`data/timeline.${lang}.json?v=202612020350`).then((r) => r.json());
 
 /* 작업 범위 — 지금은 이 챕터까지만 그린다. null 이면 전부 */
 const BUILD_UNTIL = 'strandberg-boden';
@@ -653,8 +670,29 @@ const spreadHTML = (p, k, i) => {
     + `<div class="hx-fig"><div class="hx-box${b.items.length > 1 ? ' is-multi' : ''}" style="${vars({ ar: b.ar, mar: b.mar, lw: b.lw })}">${items}${notes}${dim}</div></div>`
     + `<div class="hx-text"><div class="hx-tin">${extra}${(p.blocks || [p.block]).map(id => blockHTML(blk(id), idx[id], false)).join('')}</div></div></section>`;
 };
+  // 모바일 칸 — 그림(들)을 자르지 않고 위에, 글은 아래. 크기는 fitMobile 이 칸마다 정한다
+  const M_CARD = ['photohalf', 'fullphoto', 'riseimg', 'sheet', 'sheets', 'cutout', 'pair', 'spread', 'collage', 'essay'];
+  const mCard = (p, k) => {
+    const imgs = p.layout === 'spread' ? p.box.items.map((it) => it.src)
+      : p.layout === 'collage' ? (p.items || []).map((it) => it.src)
+      : [...(p.image ? [p.image] : []), ...(p.images || [])];
+    const photo = ['photohalf', 'fullphoto', 'collage'].includes(p.layout) && !p.fit;   // 장면 사진은 화면 폭 끝까지, 물건·문서는 여백 안
+    const extra = p.layout === 'spread' ? [
+      p.kicker ? `<p class="hx-kicker">${esc(tr(p.kicker))}</p>` : '',
+      p.mono ? `<div class="hx-mono">${p.mono.map(([a, c], n) => `<span style="--n:${n}"><b>${esc(a)}</b><em>${esc(c)}</em></span>`).join('')}</div>` : '',
+      stepsHTML(p.steps, p.stepsBig)].join('') : '';
+    const cut = (s) => (cutOf(dir + s) ? ` data-cut="${cutOf(dir + s)}"` : '');
+    const then = p.then ? `<img class="m-then" src="${dir + p.then.image}" alt="${altFor(ch, p.then.image)}" decoding="async" loading="lazy"${cut(p.then.image)}>` : '';
+    const dark = p.tone === 'dark' || p.layout === 'fullphoto';   // 전면 사진은 데스크톱처럼 어두운 칸
+    return `<section class="hx-panel hx-m${dark ? ' hx-dark' : ''}" data-k="${k}" data-l="${p.layout}" data-enter="${p.enter || 'slide'}"${p.then ? ' data-then="1"' : ''}>`
+      + `<div class="m-fig${photo ? ' is-photo' : ''}">${imgs.map((s) => `<img src="${dir + s}" alt="${altFor(ch, s)}" decoding="async" loading="lazy"${cut(s)}${p.pos && imgs.length === 1 ? ` style="object-position:${p.pos}"` : ''}>`).join('')}${then}</div>`
+      + `<div class="hx-text"><div class="hx-tin">${extra}${(p.blocks || [p.block]).map((id) => blockHTML(blk(id), idx[id], false)).join('')}</div></div>`
+      + (p.audio ? `<div class="hx-aud" data-src="${dir + p.audio.mp4}" aria-hidden="true"><div class="hx-vwrap"></div></div>` : '')
+      + '</section>';
+  };
   const panelHTML = (p, k) => {
     const i = idx[p.block];
+if (MOBILE && M_CARD.includes(p.layout)) return mCard(p, k);
 if (p.layout === 'spread') return spreadHTML(p, k, i);
 if (p.layout === 'photohalf') {
   // 왼쪽 반을 사진으로 꽉 채우고 글은 오른쪽. 사진 판은 왼쪽으로 더 뻗어 있어 찢긴 세로 경계가 들어와도 판의 곧은 모서리가 드러나지 않는다
@@ -670,6 +708,25 @@ if (p.layout === 'gallery') {
   // 글 조각 — texts: [{p: 문단 번호, drop: 앞에서 뺄 문장 수}]. 16.25 같은 소수점에서는 문장을 끊지 않는다
   const dropFirst = (q, n) => { let r = q; for (let j = 0; j < n; j++) { const mm = r.match(/^(.+?(?:。|\.(?=\s|$)))\s*([\s\S]*)$/); if (!mm) break; r = mm[2]; } return r; };
   const chunks = (p.texts || ps.map((_, j) => ({ p: j }))).map((c) => dropFirst(ps[c.p] || '', c.drop || 0));
+  if (MOBILE) {
+    // 모바일 — 데스크톱 좌표(svh)로는 글이 길어져 사진과 겹친다. 같은 순서로 한 줄에 차례로 늘어놓는다:
+    //   사진은 가운데에서 위·아래로 조금씩 번갈아(지그재그), 글 조각은 세로 가운데. 사진은 자르지 않고 높이 40svh(화면 폭 84%를 넘지 않게)
+    const GAP = '32px';
+    let x = ['24px'], n = 0;
+    const its = [...p.items].sort((a, b) => a.x - b.x).map((it) => {
+      const at = `calc(${x.join(' + ')})`;
+      if (it.src) {
+        const w = `min(calc(40svh * ${it.ar}), 84vw)`;
+        x.push(w, GAP);
+        const up = n++ % 2 === 0;
+        return `<figure class="gl-it gl-img gl-mid ${up ? 'gl-up' : 'gl-dn'}${it.cut ? ' gl-cut' : ''}" style="--x:${at};--h:min(40svh, calc(84vw / ${it.ar}));--ar:${it.ar}"><img src="${dir + it.src}" alt="${altFor(ch, it.src, it.cap)}" decoding="async" loading="lazy"></figure>`;
+      }
+      x.push('min(300px, 80vw)', GAP);
+      return `<div class="gl-it gl-txt gl-mid${it.big ? ' gl-big' : ''}" style="--x:${at};--w:min(300px, 80vw)"><article class="block" data-i="${i}">${para(chunks[it.t] || '')}</article></div>`;
+    }).join('');
+    const pass = p.pass ? `<img class="gl-pass" loading="lazy" src="${dir + p.pass}" alt="" decoding="async">` : '';
+    return `<section class="hx-panel hx-gallery${p.pass ? ' has-pass' : ''}" data-k="${k}" data-enter="${p.enter || 'slide'}" data-gw="${p.width}"><div class="gl-track" style="--tw:calc(${x.slice(0, -1).join(' + ')} + 24px)">${its}</div>${pass}</section>`;
+  }
   const items = p.items.map((it) => (it.src
     ? `<figure class="gl-it gl-img${it.b != null ? ' gl-b' : ''}${it.cut ? ' gl-cut' : ''}" style="--x:${it.x}svh;--y:${it.y ?? 0}svh;--b:${it.b ?? 0}svh;--h:${it.h}svh;--ar:${it.ar}"><img src="${dir + it.src}" alt="${altFor(ch, it.src, it.cap)}" decoding="async" loading="lazy"></figure>`
     : `<div class="gl-it gl-txt${it.big ? ' gl-big' : ''}${it.b != null ? ' gl-b' : ''}" style="--x:${it.x}svh;--y:${it.y ?? 0}svh;--b:${it.b ?? 0}svh;--w:${it.w}svh"><article class="block" data-i="${i}">${para(chunks[it.t] || '')}</article></div>`)).join('');
@@ -778,7 +835,15 @@ if (p.layout === 'videofull') {
     hf.style.setProperty('--st', st.half.top);
     box.appendChild(hf);
   }
-  // 모서리 이미지
+  // 모서리 이미지 — 모바일에서는 반쪽씩 걸치지 않고 위쪽 칸(.m-stage)에 온전히 나란히(또는 위아래로) 둔다
+  let mst = null;
+  if (MOBILE && (st.tl || st.br)) {
+    mst = document.createElement('div');
+    const cuts = [st.tl, st.br].filter(Boolean).every((s) => /cut|front|back|pickup/i.test(s));
+    // 기타 앞·뒷면 — 데스크톱 구도(왼쪽·오른쪽 끝에 반쪽씩)를 90° 돌려 화면 위·아래 끝에 눕혀 반쪽씩 둔다. 앰프·페달은 온전히 나란히
+    mst.className = 'm-stage' + (!cuts ? ' is-photo' : st.tl && st.br && ch.category === 'guitar' ? ' is-rot' : '');
+    box.appendChild(mst);
+  }
   [['tl', 'stage-tl'], ['br', 'stage-br']].forEach(([k, cls]) => {
     if (!st[k]) return;
     const im = new Image();
@@ -791,7 +856,7 @@ if (p.layout === 'videofull') {
     im.src = dir + st[k];
     if (st.sizes && st.sizes[k]) im.style.setProperty('--sh', st.sizes[k]);
     if (st.offsets && st.offsets[k]) im.style.setProperty('--so', st.offsets[k]);
-    box.appendChild(im);
+    (mst || box).appendChild(im);
   });
 
   sec.querySelectorAll('.hero-step .block, .hx-full .block').forEach((b) => {
@@ -824,7 +889,7 @@ function head(ch) {
   // 들머리 — 좌측에서 헤드가 솟아 들어오고, 타이틀은 그 위에 얹힌다
   const entry = a.entry && a.dir
     ? `<div class="ch-entry${half ? ' ch-entry--half' : ''}" aria-hidden="true"><img loading="lazy" src="${
-        a.dir.replace(/\/$/, '')}/${a.entry.src}" alt="" decoding="async" loading="lazy"></div>`
+        a.dir.replace(/\/$/, '')}/${a.entry.src}" alt="" decoding="async" loading="lazy"${MOBILE && cutOf(`${a.dir.replace(/\/$/, '')}/${a.entry.src}`) ? ` data-cut="${cutOf(`${a.dir.replace(/\/$/, '')}/${a.entry.src}`)}"` : ''}></div>`
     : '';
   // 반쪽 들머리의 치수는 머리글에 둔다 — 제목·연도가 바디 가장자리를 기준으로 자리를 잡는다. tg: 바디와 제목 사이 틈, yx·yy: 연도를 챕터마다 옮기는 값
   // side "c" — 바디가 아래 가운데에서 솟아 일부만 보이고, 제목·연도는 그 위 가운데에 선다(Bassman). ear: 이미지 가로세로 비, ev: 보이는 높이 비
@@ -1183,27 +1248,152 @@ new ResizeObserver(railBox).observe(railList);
 railBox();
 addEventListener('resize', railBox);
 
-/* 모바일 — 그림 위·글 아래로 쌓인 칸. 글은 늘 그림 바로 밑 같은 자리에서 시작한다.
-   넘치면 먼저 본문을 한 단계 작게(data-dense), 그래도 넘칠 때만 그림 몫(--phf, 기본 44%)을 줄인다(최소 22%) */
-const MOB = matchMedia('(max-width: 900px)');
-function fitMobile() {
-  document.querySelectorAll('.hx-photohalf, .hx-panel.hx-sheet, .hx-panel.hx-sheets, .hx-panel.hx-pair, .hx-panel.hx-cutout, .hx-panel.hx-riseimg').forEach((p) => {
-    p.style.removeProperty('--phf');
-    delete p.dataset.dense;
-    if (!MOB.matches) return;
-    const tx = p.querySelector('.hx-text');
-    if (!tx) return;
-    const cs = getComputedStyle(p);
-    const C = p.clientHeight - parseFloat(cs.paddingTop) - Math.max(52, parseFloat(cs.paddingBottom));   // 그림·글이 나눠 쓰는 높이(아래 연도 자리 제외)
-    const room = () => Math.floor((1 - (tx.scrollHeight + 40) / C) * 100);                                // 40: 그림과 글 사이 틈
-    if (room() < 44) p.dataset.dense = '';
-    const phf = Math.max(22, Math.min(44, room()));
-    if (phf < 44) p.style.setProperty('--phf', `${phf}%`);
+/* 모바일 — 그림(들) 위, 글 아래. 그림은 자르지 않고 원래 비율 그대로 가장 크게, 둘 이상이면 나란히와 위아래 중 더 크게 보이는 쪽.
+   그림+글 묶음은 칸 가운데에 온다. 글이 길면 먼저 본문을 한 단계 작게(data-dense), 그래도 길면 그림을 줄인다(칸 높이의 32%까지).
+   그래도 넘치는 글은 stageFrame 의 .hx-tin 흘림(머무는 동안 위로)으로 끝까지 읽힌다 */
+const M = { top: 72, bottom: 64, side: 24, gap: 40, g: 12 };   // 머리 메뉴 아래, 연도 버튼 위, 양옆, 그림-글 사이(최소 — 글은 그림 아래 남는 자리 가운데), 그림끼리
+const arOf = (im) => (im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1.4);
+// 주어진 폭 W·높이 상한 room 안에서 그림들의 크기 — {h: 묶음 높이, col: 위아래인가, s: 나란히면 각 높이 / 위아래면 각 폭}
+function figSize(ars, W, room, g = M.g) {
+  const sA = ars.reduce((a, r) => a + r, 0), sI = ars.reduce((a, r) => a + 1 / r, 0), gs = g * (ars.length - 1);
+  const rh = Math.max(1, Math.min(room, (W - gs) / sA));
+  const cw = Math.max(1, Math.min(W, (room - gs) / sI));
+  if (ars.length > 1 && cw * cw * sI > rh * rh * sA * 1.05) return { h: cw * sI + gs, col: true, s: cw };
+  return { h: rh, col: false, s: rh };
+}
+function sizeImgs(box, f) {
+  box.classList.toggle('is-col', f.col);
+  box.querySelectorAll('img:not(.m-then)').forEach((im) => {
+    im.style.height = f.col ? '' : `${Math.floor(f.s)}px`;
+    im.style.width = f.col ? `${Math.floor(f.s)}px` : '';
   });
 }
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(fitMobile);
-MOB.addEventListener('change', fitMobile);
-addEventListener('resize', fitMobile);
+// 네 귀퉁이가 비어 있으면 누끼(물건 그림자), 차 있으면 사진·문서(상자 그림자)
+const OPQ = new WeakMap();
+function opaque(im) {
+  if (!im.naturalWidth) return true;
+  if (OPQ.has(im)) return OPQ.get(im);
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = 16;
+  const g = c.getContext('2d');
+  g.drawImage(im, 0, 0, 16, 16);
+  let r = true;
+  try { const d = g.getImageData(0, 0, 16, 16).data; r = [0, 15, 240, 255].every((i) => d[i * 4 + 3] > 200); } catch { /* 다른 출처 그림 — 사진으로 본다 */ }
+  OPQ.set(im, r);
+  return r;
+}
+const BLEED = 24;   // 잘린 끝을 화면 밖으로 넘기는 길이
+function fitCard(p) {
+  const fig = p.querySelector('.m-fig'), tin = p.querySelector('.hx-tin');
+  if (!fig || !tin || !p.clientHeight) return;
+  delete p.dataset.dense;
+  const H = p.clientHeight, PW = p.clientWidth;
+  const C = H - M.top - M.bottom;
+  const imgs = [...fig.querySelectorAll('img:not(.m-then)')];
+  if (!imgs.length) return;
+  fig.querySelectorAll('img').forEach((im) => im.classList.toggle('m-alpha', !!im.dataset.cut || !opaque(im)));   // 누끼는 상자 그림자·바탕 없이
+  const one = imgs.length === 1 ? imgs[0] : null;
+  // 화면을 채워야 할 사진 — 위 끝부터 폭 끝까지(최대 1.3배까지 키워 잘라 쓴다), 어두운 칸은 아랫변을 검정으로 녹여 글이 그 위에 얹힌다
+  const photo = fig.classList.contains('is-photo') || (one && !one.dataset.cut && ['cutout', 'riseimg'].includes(p.dataset.l) && opaque(one));
+  const cut = !photo && one ? one.dataset.cut || '' : '';
+  p.classList.toggle('m-photo', !!photo);
+  fig.classList.toggle('is-photo', !!photo);
+  p.dataset.mode = photo ? 'photo' : cut ? `cut-${cut}` : '';
+  const dense = (room, need) => { if (room < need) { p.dataset.dense = ''; return true; } return false; };
+  if (photo) {
+    const ov = 0;   // 글은 녹인 아랫변 밑, 남는 자리 가운데
+    const nat = PW / imgs.reduce((a, im) => a + arOf(im), 0);
+    let room = H - M.bottom - tin.scrollHeight - M.gap + ov;
+    if (dense(room, Math.min(nat, H * 0.45))) room = H - M.bottom - tin.scrollHeight - M.gap + ov;
+    const ph = Math.max(Math.min(nat, H * 0.36), Math.min(room, nat * 1.3));
+    imgs.forEach((im) => { im.style.height = `${Math.floor(ph)}px`; im.style.width = `${PW / imgs.length}px`; });
+    p.style.setProperty('--mh', `${Math.floor(ph)}px`);
+    return;
+  }
+  if (cut === 't' || cut === 'b') {
+    // 넥이 위(아래)로 잘린 누끼 — 칸 위(아래) 끝에 붙여 잘린 끝을 화면 밖으로, 글은 반대쪽에
+    const ar = arOf(one);
+    const edge = cut === "t" ? M.bottom : M.top;   // 그림은 칸 끝부터 쓰고, 글은 반대쪽 여백까지
+    let room = H - edge - tin.scrollHeight - M.gap;
+    if (dense(room, H * 0.4)) room = H - edge - tin.scrollHeight - M.gap;
+    const ih = Math.min(Math.max(H * 0.36, Math.min(room, H * 0.62)) + BLEED, (PW - 2 * M.side) / ar);
+    one.style.height = `${Math.floor(ih)}px`; one.style.width = '';
+    p.style.setProperty('--mh', `${Math.floor(ih - BLEED)}px`);
+    return;
+  }
+  const W = PW - 2 * M.side + (cut === 'l' ? M.side + BLEED : 0);   // 왼쪽이 잘린 누끼는 왼쪽 끝 너머까지
+  let room = C - tin.scrollHeight - M.gap;
+  if (dense(room, C * 0.4)) room = C - tin.scrollHeight - M.gap;
+  const f = figSize(imgs.map(arOf), W, Math.max(C * 0.32, Math.min(room, C * 0.62)));
+  sizeImgs(fig, f);
+  p.style.setProperty('--mh', `${Math.floor(f.h)}px`);
+  // 도면이 빠진 자리에 드는 잘린 누끼(Frying Pan) — 칸 위 끝 너머부터 도면 자리 밑변까지
+  const th = fig.querySelector('.m-then[data-cut="t"]');
+  if (th) {
+    // 도면 자리보다 크게 — 글을 뺀 남는 높이를 다 쓴다(칸 자리는 그만큼 늘려 글이 밑으로 비켜나게)
+    const vis = Math.max(f.h, Math.min(room, C * 0.62));
+    fig.style.minHeight = `${Math.floor(vis)}px`;
+    th.style.top = `${-(M.top + BLEED)}px`;
+    th.style.height = `${Math.floor(M.top + BLEED + vis)}px`;
+  }
+}
+// 무대(첫 구도) — 모서리 누끼·사진은 위, 첫 글은 그 아래. 전면 사진도 같은 방식으로 첫 칸 글 위에
+function fitStage(sec) {
+  const H = innerHeight, C = H - M.top - M.bottom;
+  const put = (imgs, W, textH, box, prefix) => {
+    const f = figSize(imgs.map(arOf), W, Math.max(C * 0.3, Math.min(C - textH - M.gap, C * 0.66)));
+    if (box) sizeImgs(box, f);
+    // 그림은 머리 메뉴 아래부터, 글은 그 밑에 남는 자리 가운데
+    sec.style.setProperty(`--${prefix}-top`, `${M.top}px`);
+    sec.style.setProperty(`--${prefix}-h`, `${Math.floor(f.h)}px`);
+    sec.style.setProperty(`--${prefix}-pb`, `${Math.round(M.bottom + Math.max(0, (H - M.bottom - M.top - f.h - M.gap - textH) / 2))}px`);
+  };
+  // 사진 한 장 — 위 끝부터 폭 끝까지(1.3배까지 키워 잘라 쓴다), 글은 그 아래 남는 자리 가운데
+  const fill = (im, textH, prefix, ov = 0) => {
+    const nat = innerWidth / arOf(im);
+    const ph = Math.max(Math.min(nat, H * 0.36), Math.min(H - M.bottom - textH - M.gap + ov, nat * 1.3));
+    sec.style.setProperty(`--${prefix}-top`, '0px');
+    sec.style.setProperty(`--${prefix}-h`, `${Math.floor(ph)}px`);
+    sec.style.setProperty(`--${prefix}-pb`, `${Math.round(M.bottom + Math.max(0, (H - M.bottom - ph - M.gap - textH) / 2))}px`);   // 글은 사진 밑 남는 자리 가운데
+  };
+  const mst = sec.querySelector('.m-stage'), b0 = sec.querySelector('.hero-step .block');
+  if (mst && b0) {
+    const ims = [...mst.querySelectorAll('img')];
+    if (mst.classList.contains('is-rot')) {
+      // 눕힌 반쪽 — 길이 L(원래 세로)은 화면 폭보다 길게 해 넥 끝이 화면 밖으로. 화면에 드러나는 두께는 글을 가리지 않을 만큼
+      const W = innerWidth, room = (H - b0.offsetHeight) / 2 - M.gap;
+      ims.forEach((im) => {
+        const ar = arOf(im);
+        const L = Math.max(W + 2 * BLEED, Math.min(1.8 * W, 0.56 * H / ar));   // 몸통과 지판 일부까지 — 너무 키우면 모양을 알 수 없다
+        const T = L * ar;
+        im.style.width = ''; im.style.height = '';
+        im.style.setProperty('--L', `${Math.round(L)}px`);
+        im.style.setProperty('--T', `${Math.round(T)}px`);
+        im.style.setProperty('--sh', `${Math.round(Math.max(0, T / 2 - room))}px`);   // 두께 반쪽이 글 자리를 넘으면 그만큼 화면 밖으로
+      });
+    } else if (mst.classList.contains('is-photo') && ims.length === 1) fill(ims[0], b0.offsetHeight, 'ms');
+    else put(ims, innerWidth - 2 * M.side, b0.offsetHeight, mst, 'ms');
+  }
+  const sf = sec.querySelector('.stage-full-img'), t0 = sec.querySelector('.hx-panel.hx-full .hx-text');
+  if (sf && t0) fill(sf, t0.offsetHeight, 'fz');
+}
+function fitMobile() {
+  if (!MOBILE) return;
+  document.querySelectorAll('.hx-m').forEach(fitCard);
+  document.querySelectorAll('.chapter.has-stage').forEach(fitStage);
+}
+if (MOBILE) {
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitMobile);
+  addEventListener('resize', fitMobile);
+  // 그림이 늦게 오면 비율을 알게 된 그 칸만 다시 맞춘다
+  document.addEventListener('load', (e) => {
+    const im = e.target;
+    if (im.tagName !== 'IMG') return;
+    const p = im.closest('.hx-m');
+    if (p) fitCard(p);
+    else if (im.closest('.m-stage') || im.classList.contains('stage-full-img')) fitStage(im.closest('.chapter'));
+  }, true);
+}
 // 펼침 확대 — 커서(키보드 포커스)에 가까운 항목일수록 크게, 이웃도 거리에 따라 함께 커진다.
 // 크기는 transform만 바꾸고, 커진 만큼 위아래 항목을 밀어내 겹치지 않게 한다(레이아웃은 그대로라 기준 위치가 흔들리지 않는다)
 const FE_SIG = 1.5;
@@ -1275,7 +1465,38 @@ const openNarrowRail = (on) => {
   nowYear.setAttribute('aria-expanded', String(on));
   if (on) { const cur = railItems.find((li) => li.classList.contains('is-on')) || railItems[0]; fisheye(railCenter(cur)); }
 };
-nowYear.addEventListener('click', () => openNarrowRail(!railIsOpen));
+/* 모바일(≤900px) — 레일 대신 아래쪽 시트(<dialog>)에 챕터를 연도와 함께 늘어놓는다. 누르면 닫히고 그 챕터로 간다.
+   바깥을 누르거나 Esc·뒤로 가기로 닫힌다(closedby="any", Safari는 아래 대체) */
+const sheet = $('#chsheet');
+if (MOBILE) {
+  const list = $('.sh-list', sheet);
+  list.innerHTML = data.chapters.map((ch) => `<li><button type="button" data-target="ch-${ch.id}"><span class="yr">${ch.year}</span><span class="nm"><b>${esc(ch.brand)}</b> ${esc(ch.model)}</span></button></li>`).join('');
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    sheet.close();
+    goChapter(document.getElementById(b.dataset.target));
+  });
+  $('.sh-close', sheet).addEventListener('click', () => sheet.close());
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    sheet.addEventListener('click', (e) => {
+      if (e.target !== sheet) return;
+      const r = sheet.getBoundingClientRect();
+      if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) sheet.close();
+    });
+  }
+  sheet.addEventListener('close', () => nowYear.setAttribute('aria-expanded', 'false'));
+}
+const openSheet = () => {
+  const i = railItems.findIndex((li) => li.classList.contains('is-on'));
+  const items = [...sheet.querySelectorAll('.sh-list li')];
+  items.forEach((li, k) => { li.classList.toggle('is-on', k === i); li.firstElementChild.toggleAttribute('aria-current', k === i); });
+  sheet.showModal();
+  nowYear.setAttribute('aria-expanded', 'true');
+  (items[i] || items[0]).scrollIntoView({ block: 'center' });
+};
+nowYear.setAttribute('aria-controls', MOBILE ? 'chsheet' : 'rail');
+nowYear.addEventListener('click', () => (MOBILE ? openSheet() : openNarrowRail(!railIsOpen)));
 let scrub = null;
 railEl.addEventListener('touchstart', (e) => { if (NARROW.matches && railIsOpen) scrub = { y: e.touches[0].clientY, moved: false }; }, { passive: true });
 railEl.addEventListener('touchmove', (e) => {

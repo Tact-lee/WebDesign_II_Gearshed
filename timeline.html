@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/timeline.css?v=202612020254" />
+<link rel="stylesheet" href="css/timeline.css?v=202612020350" />
+<link rel="stylesheet" href="css/timeline-m.css?v=202612020350" media="(max-width: 900px)" />
 </head>
 <body class="is-loading booting">
 
@@ -35,6 +36,8 @@
 <nav id="rail" class="boot-fade" aria-label="Chapters"><ol></ol></nav>
 <div id="progress" class="boot-fade"><span></span></div>
 <button type="button" id="nowyear" class="boot-fade" aria-controls="rail" aria-expanded="false" aria-label="Chapters"></button>
+<!-- 모바일(≤900px) 챕터 목록 — 연도 버튼으로 여는 아래쪽 시트 (js/timeline.js) -->
+<dialog id="chsheet" closedby="any" aria-labelledby="chsheet-t"><div class="sh-head"><h2 id="chsheet-t">Chapters</h2><button type="button" class="sh-close">Close</button></div><ol class="sh-list"></ol></dialog>
 
 <main id="top">
   <section class="intro">
@@ -60,6 +63,6 @@
   </footer>
 </main>
 
-<script src="js/timeline.js?v=202612020254" type="module"></script>
+<script src="js/timeline.js?v=202612020350" type="module"></script>
 </body>
 </html>

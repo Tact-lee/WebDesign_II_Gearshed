@@ -9,7 +9,7 @@ export const lang = LANGS.includes(qp) ? qp : 'en';
 document.documentElement.lang = lang;
 
 // shortcut: Artists 본문까지 한 파일(언어당 약 50KB)이라 모든 페이지가 받는다. 무거워지면 페이지별로 나눈다
-const dict = lang === 'en' ? {} : await fetch(`data/i18n/${lang}.json?v=202612020254`).then((r) => r.json()).catch(() => ({}));
+const dict = lang === 'en' ? {} : await fetch(`data/i18n/${lang}.json?v=202612020350`).then((r) => r.json()).catch(() => ({}));
 
 // 한글·가나 명조 — 해당 언어일 때만 받는다 (각 CSS의 :root[lang] 글꼴 목록에서 영문 글꼴 뒤). 한국어는 마루 부리(네이버, Regular 약 430KB), 일본어는 Shippori Mincho
 if (lang !== 'en') {

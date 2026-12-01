@@ -44,7 +44,9 @@ function run(quick) {   // quick: 다시 온 방문 — 케이블이 출렁이�
     const dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
     g2.setTransform(dpr, 0, 0, dpr, 0, 0);
-    geo = { cy, svh, stageSegs: [[gr.right - gr.width * 0.12, ar.left + 2], [ar.right - 2, innerWidth]] };
+    // 좁은 화면의 무대 케이블은 세로라 이어 붙이지 않는다 — 가로 케이블 그대로 바탕과 함께 걷힌다(css)
+    const vert = matchMedia('(max-width: 900px)').matches;
+    geo = { cy, svh, stageSegs: vert ? [[0, innerWidth]] : [[gr.right - gr.width * 0.12, ar.left + 2], [ar.right - 2, innerWidth]] };
   }
   addEventListener('resize', measure);
 
