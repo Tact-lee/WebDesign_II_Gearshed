@@ -5,10 +5,10 @@
    - 스크롤 연출은 rAF 한 개 + IntersectionObserver로만 돌린다
    ========================================================= */
 
-import { makeSil, shapeOf } from './silhouettes.js?v=202612020403';
-import { cutout } from './media.js?v=202612020403';
-import { lang, t as tx, applyStatic } from './i18n.js?v=202612020403';
-import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612020403';
+import { makeSil, shapeOf } from './silhouettes.js?v=202612021227';
+import { cutout } from './media.js?v=202612021227';
+import { lang, t as tx, applyStatic } from './i18n.js?v=202612021227';
+import { m3Prepare, m3Near, m3Draw, m3Status } from './model3d.js?v=202612021227';
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -304,7 +304,7 @@ Promise.race([
 applyStatic('timeline-ui');
 if (new URLSearchParams(location.search).has('notes')) document.body.classList.add('show-notes');
 
-const data = await fetch(`data/timeline.${lang}.json?v=202612020403`).then((r) => r.json());
+const data = await fetch(`data/timeline.${lang}.json?v=202612021227`).then((r) => r.json());
 
 /* 작업 범위 — 지금은 이 챕터까지만 그린다. null 이면 전부 */
 const BUILD_UNTIL = 'strandberg-boden';
@@ -1782,9 +1782,18 @@ if (pn.classList.contains('hx-gallery') && vis) {
   //   조각은 기타 꼬리가 지나간 자리부터 원래 배치대로 차례로 생기고, 띠는 그 뒤에 흐른다
   const L0 = -0.25, L1 = 0.35;
   const g = ps ? clamp((lu - 0.45) / Math.max(0.1, dwellLen - 0.55)) : clamp((lu - 0.04) / Math.max(0.1, dwellLen - 0.08));
+  // 자리 재기는 화면 크기가 바뀔 때 한 번만 — 매 프레임 조각마다 재고 쓰면 그때마다 페이지 전체 배치를 다시 계산해 한 프레임이 100ms 넘게 걸렸다
+  const tr = pn._tr || (pn._tr = pn.querySelector('.gl-track'));
+  const its = pn._its || (pn._its = [...pn.querySelectorAll('.gl-it')]);
+  const gk = `${vw}x${h}`;
+  if (pn._gk !== gk || (ps && !pn._psw)) {
+    pn._gk = gk; pn._tw = tr.offsetWidth; pn._pw = pn.clientWidth;
+    pn._gx = its.map((it) => [it.offsetLeft, it.offsetWidth]);
+    if (ps) { pn._psw = ps.offsetWidth; pn._psh = ps.offsetHeight; }
+  }
   let front = Infinity;
   if (ps) {
-    const pw = ps.offsetWidth, ph = ps.offsetHeight;
+    const pw = pn._psw, ph = pn._psh;
     const p1 = clamp((lu - L0) / (L1 - L0));
     const left = -pw + (vw + pw + 8) * (0.15 * p1 + 0.85 * easeIO(p1));
     ps.style.transform = `translate3d(${left.toFixed(1)}px, ${((h - ph) / 2).toFixed(1)}px, 0)`;
@@ -1792,17 +1801,17 @@ if (pn.classList.contains('hx-gallery') && vis) {
     // 조각이 생기는 앞선 — 지나가는 동안은 기타 꼬리, 지나간 뒤에는 화면 오른쪽 끝 너머로 물러나 띠를 따라 들어오는 조각이 차례로 생긴다
     front = p1 < 1 ? left : Math.max(left, vw * 1.1);
   }
-  const tr = pn._tr || (pn._tr = pn.querySelector('.gl-track'));
-  const off = g * Math.max(0, tr.offsetWidth - pn.clientWidth);
+  const off = g * Math.max(0, pn._tw - pn._pw);
   tr.style.transform = `translate3d(${(-off).toFixed(1)}px, 0, 0)`;
-  // 화면 가운데에 가까울수록 1 — 크기와 밝기
-  (pn._its || (pn._its = [...pn.querySelectorAll('.gl-it')])).forEach((it) => {
-    const r = it.getBoundingClientRect();
-    const c = r.left + r.width / 2;
+  // 화면 가운데에 가까울수록 1 — 크기와 밝기. 조각 가운데 = 패널 위치(--tx) + 띠 안 자리 − 흐른 거리
+  const px = (parseFloat(pn.style.getPropertyValue('--tx')) || 0) * pn._pw;
+  its.forEach((it, j) => {
+    const [ol, ow] = pn._gx[j];
+    const c = px + ol - off + ow / 2;
     const f = 1 - clamp(Math.abs(c - vw / 2) / (vw * 0.42));
     const ff = f * f * (3 - 2 * f);
     it.style.setProperty('--f', ff.toFixed(3));
-    if (ps) { const rv = clamp((front - (it.offsetLeft - off)) / (vw * 0.24)); it.style.setProperty('--rv', (rv * rv * (3 - 2 * rv)).toFixed(3)); }
+    if (ps) { const rv = clamp((front - (ol - off)) / (vw * 0.24)); it.style.setProperty('--rv', (rv * rv * (3 - 2 * rv)).toFixed(3)); }
   });
 }
   if (vis && pn.classList.contains('hx-dark') && ((k === seg && t < 0.5) || (k === seg + 1 && t >= 0.5))) headDark = true;   // 어두운 패널이 화면을 차지하면 머리 메뉴도 밝게
@@ -1893,6 +1902,7 @@ let activeChapter = null;
 let onNight = false;
 let pastIntro = false;
 let shownYear = '';
+let railOn = -1, railP = '';   // 레일에 마지막으로 쓴 값
 
 /* 요소가 화면을 지나는 진행도 0→1 */
 const travel = (r, h) => clamp((h - r.top) / (h + r.height));
@@ -2182,7 +2192,8 @@ L.style.opacity = next <= 0 ? '0' : '1';
   if (activeChapter) {
     const i = chapters.indexOf(activeChapter);
     if (i >= 0) {
-      railItems.forEach((li, k) => { li.classList.toggle('is-on', k === i); li.firstElementChild.toggleAttribute('aria-current', k === i); if (k === i) li.firstElementChild.setAttribute('aria-current', 'location'); });
+      // 지금 챕터가 바뀔 때만 목록을 고친다(매 프레임 33개 항목을 건드리면 스타일 계산이 다시 돈다)
+      if (railOn !== i) { railOn = i; railItems.forEach((li, k) => { li.classList.toggle('is-on', k === i); if (k === i) li.firstElementChild.setAttribute('aria-current', 'location'); else li.firstElementChild.removeAttribute('aria-current'); }); }
       // 레일의 세로 진행선 — 지금 챕터 항목까지 차고, 챕터 안에서 읽은 만큼 다음 항목 쪽으로 더 찬다
       const r = activeChapter.getBoundingClientRect();
       const f = clamp((h * 0.5 - r.top) / Math.max(1, r.height));
@@ -2190,11 +2201,15 @@ L.style.opacity = next <= 0 ? '0' : '1';
       const y0 = a.offsetTop + a.offsetHeight / 2;
       const y1 = b ? b.offsetTop + b.offsetHeight / 2 : railList.offsetHeight;
       const p = clamp((y0 + (y1 - y0) * f) / railList.offsetHeight);
-      railFill.style.transform = `scaleY(${p.toFixed(4)})`;
-      railTrack.style.setProperty('--p', p.toFixed(4));
-      railNow.style.setProperty('--p', p.toFixed(4));
-      railTrack.style.setProperty('--s0', (y0 / railList.offsetHeight).toFixed(4));
-      railTrack.style.setProperty('--s1', (y1 / railList.offsetHeight).toFixed(4));
+      const pk = p.toFixed(4);
+      if (pk !== railP) {                                   // 진행이 바뀐 프레임에만 쓴다
+        railP = pk;
+        railFill.style.transform = `scaleY(${pk})`;
+        railTrack.style.setProperty('--p', pk);
+        railNow.style.setProperty('--p', pk);
+        railTrack.style.setProperty('--s0', (y0 / railList.offsetHeight).toFixed(4));
+        railTrack.style.setProperty('--s1', (y1 / railList.offsetHeight).toFixed(4));
+      }
       if (railNow.textContent !== activeChapter.dataset.year) railNow.textContent = activeChapter.dataset.year;
     }
     const y = activeChapter.dataset.year;

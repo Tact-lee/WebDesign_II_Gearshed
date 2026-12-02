@@ -40,10 +40,10 @@ a { color: inherit; }
 /* ===== 고정 레이어 ===== */
 #grain {
   position: fixed; inset: 0; z-index: 80; pointer-events: none;
-  opacity: .22; mix-blend-mode: multiply;
+  opacity: .22;   /* 검정 점(알파)이라 multiply 와 같은 결과 — 화면 전체 섞기 비용 없이 */
   background-image: var(--noise-fine); background-size: 200px;
 }
-body.on-night #grain { mix-blend-mode: screen; opacity: .10; }
+body.on-night #grain { display: none; }   /* 예전 screen 섞기에서 검정 점은 보이지 않았다 — 같은 모습, 그리지 않는다 */
 
 /* ===== 입장 시퀀스 =====
    검정 플레이트 위에서 연도가 슬롯머신처럼 거꾸로 돌다가,
@@ -170,11 +170,11 @@ body.rail-open .rail-track .seg { opacity: 1; }
 .rail-track i { position: absolute; inset: 0; background: #fff; transform: scaleY(0); transform-origin: top; transition: transform .25s linear; }
 /* 진행선 끝을 따라 내려가는 지금 연도 — 바탕색 후광을 둘러 사진 위에서도 읽힌다 */
 .rail-now {
-  position: fixed; z-index: 55; right: 12px; top: clamp(14px, calc(var(--p, 0) * 100vh), calc(100vh - 14px));
-  transform: translateY(-50%); font-family: var(--f-title); font-size: 13px; font-weight: 700;
+  position: fixed; z-index: 55; right: 12px; top: 0;   /* 위치는 transform 으로 — 매 프레임 레이아웃을 다시 하지 않게 */
+  transform: translateY(clamp(14px, calc(var(--p, 0) * 100vh), calc(100vh - 14px))) translateY(-50%); font-family: var(--f-title); font-size: 13px; font-weight: 700;
   font-variant-numeric: tabular-nums; color: var(--rail-ink); white-space: nowrap; pointer-events: none;
   text-shadow: 0 0 2px rgba(var(--rail-bg), .9), 0 0 8px rgba(var(--rail-bg), .85), 0 0 16px rgba(var(--rail-bg), .6);
-  opacity: 0; transition: top .25s linear, opacity .3s var(--ease), color .4s var(--ease);
+  opacity: 0; transition: transform .25s linear, opacity .3s var(--ease), color .4s var(--ease);
 }
 body.past-intro .rail-now { opacity: 1; }
 body.rail-open .rail-now { opacity: 0; }
@@ -185,9 +185,9 @@ body.rail-open .rail-now { opacity: 0; }
   -webkit-backdrop-filter: blur(18px) saturate(.6); backdrop-filter: blur(18px) saturate(.6);
   -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.94) 22%, rgba(0,0,0,.78) 40%, rgba(0,0,0,.52) 57%, rgba(0,0,0,.27) 72%, rgba(0,0,0,.09) 86%, transparent 100%);
           mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.94) 22%, rgba(0,0,0,.78) 40%, rgba(0,0,0,.52) 57%, rgba(0,0,0,.27) 72%, rgba(0,0,0,.09) 86%, transparent 100%);
-  opacity: 0; transition: opacity .4s var(--ease), background-color .4s var(--ease);
+  opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), background-color .4s var(--ease), visibility 0s linear .4s;   /* 닫혀 있으면 흐림 효과를 아예 계산하지 않는다 */
 }
-body.rail-open .rail-veil { opacity: 1; }
+body.rail-open .rail-veil { opacity: 1; visibility: visible; transition: opacity .4s var(--ease), background-color .4s var(--ease), visibility 0s; }
 @media (max-width: 1100px) { .rail-now { display: none; } }
 @media (min-width: 1101px) { #progress { display: none; } }
 

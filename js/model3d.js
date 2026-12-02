@@ -567,16 +567,16 @@ export function m3Draw(el, s) {
   if (R.domElement.parentNode !== host) host.appendChild(R.domElement);
 
   // 해상도 — 프레임이 느리면 픽셀 비율을 낮추고, 여유가 있으면 다시 올린다
-  const maxDpr = Math.min(2, devicePixelRatio || 1);
+  const maxDpr = Math.min(1.5, devicePixelRatio || 1);   // 레티나에서도 1.5배까지 — 2배는 그릴 픽셀이 1.8배라 후처리(AO·번짐)와 겹치면 스크롤이 끊긴다
   if (!st.dpr) st.dpr = maxDpr;
   const dt = st.lastT ? s.now - st.lastT : 16;
   st.lastT = s.now;
   if (dt < 100) {
-    if (dt > 24) { st.slow++; st.fast = 0; } else if (dt < 17.5) { st.fast++; st.slow = 0; }
-    // 1초 넘게 계속 끊기면 가장 무거운 후처리(AO·빛 번짐)부터 잠시 끄고, 그래도 느리면 해상도를 낮춘다.
+    if (dt > 21) { st.slow++; st.fast = 0; } else if (dt < 17.5) { st.fast++; st.slow = 0; }
+    // 0.5초(30프레임) 넘게 계속 끊기면 가장 무거운 후처리(AO·빛 번짐)부터 잠시 끄고, 그래도 느리면 해상도를 낮춘다.
     // 다시 부드러워지면 해상도를 먼저 되돌리고, 몇 초 뒤 후처리도 다시 켠다(켰다가 또 끊기면 다음엔 더 오래 기다린다)
-    if (st.slow > 60 && st.composer && !st.noPost) { st.noPost = true; st.slow = 0; st.postWait = (st.postWait || 120) * 2; }
-    else if (st.slow > 60 && st.dpr > 1) { st.dpr = Math.max(1, st.dpr - 0.25); st.slow = 0; }
+    if (st.slow > 30 && st.composer && !st.noPost) { st.noPost = true; st.slow = 0; st.postWait = (st.postWait || 120) * 2; }
+    else if (st.slow > 30 && st.dpr > 1) { st.dpr = Math.max(1, st.dpr - 0.25); st.slow = 0; }
     if (st.fast > 240 && st.dpr < maxDpr) { st.dpr = Math.min(maxDpr, st.dpr + 0.25); st.fast = 0; }
     else if (st.noPost && st.dpr >= maxDpr && st.fast > Math.min(st.postWait, 1920)) { st.noPost = false; st.fast = 0; }
   }
